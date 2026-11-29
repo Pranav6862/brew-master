@@ -49,6 +49,14 @@ jobs:
           BASE_PATH: /kissa-01/
         run: npm run build
 
+      # The deploy gate. Runs against the exact artifact that is about to be
+      # published, so a broken canonical, a dangling asset path, invalid
+      # JSON-LD or a catch-all SPA rewrite fails the job BEFORE anything is
+      # uploaded — rather than silently shipping a site where every guide
+      # 404s.
+      - name: Preflight (deploy gate)
+        run: node scripts/preflight.mjs
+
       - name: Verify output
         run: |
           test -f dist/index.html
