@@ -1,0 +1,7 @@
+# KISSA-01 Studio
+User-agent: *
+Allow: /
+
+Disallow: /dist/
+
+Sitemap: https://pranav6862.github.io/kissa-01/sitemap.xml
