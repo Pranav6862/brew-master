@@ -10,7 +10,8 @@
     "prebuild": "node scripts/build-seo.mjs",
     "seo": "node scripts/build-seo.mjs",
     "check:secrets": "node scripts/check-no-secrets.mjs",
-    "verify": "node scripts/check-no-secrets.mjs && npx tsc --noEmit && npm run build"
+    "verify": "node scripts/check-no-secrets.mjs && npx tsc --noEmit && npm run build && node scripts/preflight.mjs",
+    "preflight": "node scripts/preflight.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.454.0",

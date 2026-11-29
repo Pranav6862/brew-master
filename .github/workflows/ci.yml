@@ -35,6 +35,9 @@ jobs:
       - name: Build (includes SEO generation)
         run: npm run build
 
+      - name: Preflight (deploy-readiness validation)
+        run: node scripts/preflight.mjs
+
       - name: Verify generated SEO artefacts
         run: |
           test -f dist/sitemap.xml

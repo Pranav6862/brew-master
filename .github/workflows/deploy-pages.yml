@@ -1,9 +1,21 @@
 name: Deploy to GitHub Pages
 
 on:
+  # Manual only by default: this workflow needs the repository's Pages source
+  # set to "GitHub Actions". If you publish from the `gh-pages` branch instead,
+  # a push-triggered run would fail on every commit for no reason.
+  workflow_dispatch:
   push:
     branches: [main]
-  workflow_dispatch:
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'scripts/**'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.ts'
+      - '.github/workflows/deploy-pages.yml'
 
 permissions:
   contents: read
