@@ -30,6 +30,11 @@ dist/*.png *.svg                 icons
 
 ---
 
+> **Companion guides:** [`CLOUDFLARE.md`](./CLOUDFLARE.md) (exact settings +
+> failure-mode table) and [`GITHUB-PAGES.md`](./GITHUB-PAGES.md) (project-site
+> setup). Run `npm run preflight` before every deploy — it catches the
+> provider-level misconfigurations listed below locally, in seconds.
+
 ## 2. Platform recommendation
 
 | | Cloudflare Pages | GitHub Pages | Vercel |
@@ -59,7 +64,7 @@ for a custom domain.
 | Build command | `npm run build` |
 | Build output directory | `dist` |
 | Root directory | *(leave blank — repo root)* |
-| Node.js version | `20` — set env var `NODE_VERSION=20` |
+| Node.js version | `20` — set env var `NODE_VERSION=20` (Vite 7 needs `>=20.19`) |
 | Production branch | `main` |
 
 `npm run build` runs `prebuild` automatically, which executes

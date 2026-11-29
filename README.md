@@ -23,7 +23,8 @@ static Field Guide layer into `public/` before Vite bundles the app.
 
 ```bash
 npm run check:secrets   # guard: no credentials or personal data committed
-npm run verify          # secrets scan → typecheck → build
+npm run preflight       # validate dist/ against hosting-provider rules
+npm run verify          # secrets scan → typecheck → build → preflight
 ```
 
 ### No secrets, ever
@@ -38,9 +39,13 @@ If a deploy ever asks you for a secret, something is wrong.
 
 ### Deploying
 
-This is a **static site** — no server, no database, **$0 to host**. Full
-instructions, platform settings and the post-deploy verification script are in
-[`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md).
+This is a **static site** — no server, no database, **$0 to host**.
+
+| Guide | Contents |
+| :--- | :--- |
+| [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md) | Full runbook — platform comparison, DNS, pre-launch checklist, verification, rollback |
+| [`docs/CLOUDFLARE.md`](./docs/CLOUDFLARE.md) | Cloudflare Pages settings, env vars, and a failure-mode table |
+| [`docs/GITHUB-PAGES.md`](./docs/GITHUB-PAGES.md) | GitHub Pages project-site setup |
 
 Quick version (Cloudflare Pages):
 
@@ -48,11 +53,16 @@ Quick version (Cloudflare Pages):
 | :--- | :--- |
 | Build command | `npm run build` |
 | Output directory | `dist` |
-| Env var | `SITE_ORIGIN=https://your-domain` |
-| Node version | `20` |
+| Env vars | `NODE_VERSION=20`, `SITE_ORIGIN=https://your-domain` |
 
 > **Do not add an SPA rewrite** (`/* /index.html`). This app has no client-side
 > router, and that rule would shadow every page under `/guides/`.
+> `npm run preflight` fails the build if one is ever added.
+
+`npm run preflight` validates the built output before you deploy: canonical
+and sitemap origins, guide JSON-LD, **every absolute link resolving to a real
+file**, the presence of `_headers`, and the absence of a catch-all rewrite.
+A broken build fails locally in seconds instead of in production.
 
 ## What's in here
 
