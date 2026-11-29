@@ -1,0 +1,7 @@
+# KISSA-01 Studio
+User-agent: *
+Allow: /
+
+Disallow: /dist/
+
+Sitemap: https://kissa-01.studio/sitemap.xml

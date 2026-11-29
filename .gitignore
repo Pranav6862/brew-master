@@ -1,0 +1,16 @@
+# Dependencies & Build Outputs
+node_modules/
+dist/
+dist-ssr/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Editor / OS / Tooling Caches
+.DS_Store
+*.local
+*.tsbuildinfo
+.vite/
+.cache/

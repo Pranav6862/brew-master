@@ -1,0 +1,73 @@
+# KISSA-01 — 喫茶零壱
+
+**Japanese Coffee & Matcha Telemetry Lab.** A tactile, zero-latency brewing console with a
+built-in Kyoto-cedar ASMR room, a canvas-drawn pressure/flow curve, and a shareable
+Tasting Card export.
+
+Built with **Vite + React + TypeScript + Tailwind**. Zero backend, zero runtime cost,
+fully offline-capable as a PWA.
+
+---
+
+## Quick start
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # runs prebuild → SEO generation → tsc → vite build
+npm run preview
+```
+
+`npm run build` triggers `prebuild`, which runs `scripts/build-seo.mjs` to render the
+static Field Guide layer into `public/` before Vite bundles the app.
+
+## What's in here
+
+| Path | Purpose |
+| :--- | :--- |
+| `src/components/` | Console UI — brewing dial, curve canvas, tasting card, settings |
+| `src/data/kissaData.ts` | Brew profiles, equipment, bean records, support-page config |
+| `src/audio/soundEngine.ts` | **Locked.** Web Audio ASMR engine. Do not alter — see below |
+| `src/audio/soundEngine.safe-checkpoint.ts.bak` | Byte-identical checkpoint of the above |
+| `scripts/seo-content.mjs` | Source content for the five Field Guides |
+| `scripts/build-seo.mjs` | Renders guides, hub, `sitemap.xml`, `robots.txt`, JSON-LD |
+| `public/guides/` | Generated crawlable pages (do not hand-edit) |
+| `docs/playbook/` | Monetization, SEO and IP-safety strategy notes |
+
+## Architecture notes
+
+- **The console is the product.** It is deliberately ad-free and stays that way — it is
+  the artefact people screenshot and share. Any monetisation lives on the static guides.
+- **No payment processing in-app.** Support is an optional link to a *hosted* payment
+  page (Razorpay). No checkout script, no API keys, no secrets in the bundle. The support
+  button stays a muted "coming soon" until a tested public URL is set in
+  `src/data/kissaData.ts` (`SUPPORT_PAGE_URL`).
+- **The audio engine is locked.** `src/audio/soundEngine.ts` must remain byte-identical to
+  `soundEngine.safe-checkpoint.ts.bak`. It routes through a single continuous
+  `MediaStreamAudioDestinationNode` → `<audio playsinline srcObject>` bridge.
+
+## SEO layer
+
+Five intent-aligned Field Guides plus a hub, rendered as static HTML with canonical
+metadata, `Article` / `FAQPage` / `HowTo` JSON-LD, breadcrumbs, a `sitemap.xml` with
+seven URLs, `robots.txt`, and a crawlable no-JavaScript fallback in `index.html`.
+
+Routes: `/guides/`, `/guides/espresso-pressure-flow-curve/`,
+`/guides/coffee-to-water-ratio/`, `/guides/pour-over-bloom-and-pours/`,
+`/guides/matcha-usucha-koicha-ratio/`, `/guides/kissaten-brew-methods/`.
+
+## Status
+
+- [x] Production static build — `dist/`
+- [x] Responsive, PWA, offline-capable, Fullscreen Countertop Mode
+- [x] Bilingual Japanese / English UI
+- [x] `localStorage` persistence for curves, shot logs, theme, sound
+- [x] Search-ready static Field Guide layer
+- [ ] Support page live — awaiting Razorpay verification + a tested public URL
+- [ ] Original IP cleanup — replace mockup & real roaster names
+- [ ] Hardware disclaimer / real BLE parser for the scale
+
+---
+
+MIT-style personal project. Coffee, matcha and roast references are illustrative;
+brand names shown in demo data are placeholders pending the IP cleanup pass.
