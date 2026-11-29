@@ -42,6 +42,8 @@ export const SITE_ORIGIN = String(
  * Must be set for a GitHub Pages *project* site, e.g. '/kissa-01' for
  * https://pranav6862.github.io/kissa-01/ — otherwise /assets/* 404s.
  */
-export const BASE_PATH = String(process.env.BASE_PATH || fileVars.BASE_PATH || '/')
-  .trim()
-  .replace(/\/+$/, '');
+export const BASE_PATH = (
+  String(process.env.BASE_PATH || fileVars.BASE_PATH || '/')
+    .trim()
+    .replace(/\/+$/, '') || ''
+) + '/';

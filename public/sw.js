@@ -1,5 +1,5 @@
 const CACHE_NAME = 'kissa-01-cache-v3';
-const APP_SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/favicon.svg'];
+const APP_SHELL = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png', './favicon.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -46,6 +46,6 @@ self.addEventListener('fetch', (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('/')))
+      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./')))
   );
 });

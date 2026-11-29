@@ -8,10 +8,11 @@
  *
  *   node scripts/build-seo.mjs
  */
-import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { writeFileSync, mkdirSync, existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GUIDES, SITE } from './seo-content.mjs';
+import { BASE_PATH } from './site-config.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -427,6 +428,13 @@ writeFileSync(
   `# KISSA-01 Studio\nUser-agent: *\nAllow: /\n\nDisallow: /dist/\n\nSitemap: ${SITE.origin}/sitemap.xml\n`
 );
 
+/* 404 page — generated so it can honour a non-root BASE_PATH */
+const notFoundTemplate = readFileSync(join(ROOT, 'scripts', '404-page.html'), 'utf8');
+writeFileSync(
+  join(PUBLIC, '404.html'),
+  notFoundTemplate.replaceAll('__BASE__', BASE_PATH)
+);
+
 console.log(
-  `[seo] ${GUIDES.length} guides + index written · sitemap (${urls.length} urls) · robots.txt`
+  `[seo] ${GUIDES.length} guides + index written · sitemap (${urls.length} urls) · robots.txt · 404 (base=${BASE_PATH})`
 );
