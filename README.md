@@ -32,7 +32,6 @@ static Field Guide layer into `public/` before Vite bundles the app.
 | `scripts/seo-content.mjs` | Source content for the five Field Guides |
 | `scripts/build-seo.mjs` | Renders guides, hub, `sitemap.xml`, `robots.txt`, JSON-LD |
 | `public/guides/` | Generated crawlable pages (do not hand-edit) |
-| `docs/playbook/` | Monetization, SEO and IP-safety strategy notes |
 
 ## Architecture notes
 

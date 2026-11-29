@@ -13,7 +13,7 @@ export const SITE = {
   jpName: '喫茶零壱',
   origin: 'https://kissa-01.studio',
   tagline: 'Japanese Coffee & Matcha Telemetry Lab',
-  updated: '2026-11-18',
+  updated: '2026-11-28',
   publisher: 'KISSA-01 Studio',
 };
 
