@@ -8,10 +8,12 @@
  * because that is what AI Overviews cite.
  */
 
+import { SITE_ORIGIN } from './site-config.mjs';
+
 export const SITE = {
   name: 'KISSA-01 Studio',
   jpName: '喫茶零壱',
-  origin: 'https://kissa-01.studio',
+  origin: SITE_ORIGIN,
   tagline: 'Japanese Coffee & Matcha Telemetry Lab',
   updated: '2026-11-28',
   publisher: 'KISSA-01 Studio',

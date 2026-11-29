@@ -21,6 +21,39 @@ npm run preview
 `npm run build` triggers `prebuild`, which runs `scripts/build-seo.mjs` to render the
 static Field Guide layer into `public/` before Vite bundles the app.
 
+```bash
+npm run check:secrets   # guard: no credentials or personal data committed
+npm run verify          # secrets scan → typecheck → build
+```
+
+### No secrets, ever
+
+KISSA-01 has **no backend**, so it needs no API keys, no tokens and no `.env`
+values to build or run. `scripts/check-no-secrets.mjs` enforces that on every
+push via CI: it scans for cloud/GitHub/Stripe/Razorpay credentials, private
+keys, PAN/Aadhaar/card numbers, phone numbers and personal email addresses,
+and fails the build if it finds any.
+
+If a deploy ever asks you for a secret, something is wrong.
+
+### Deploying
+
+This is a **static site** — no server, no database, **$0 to host**. Full
+instructions, platform settings and the post-deploy verification script are in
+[`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md).
+
+Quick version (Cloudflare Pages):
+
+| Setting | Value |
+| :--- | :--- |
+| Build command | `npm run build` |
+| Output directory | `dist` |
+| Env var | `SITE_ORIGIN=https://your-domain` |
+| Node version | `20` |
+
+> **Do not add an SPA rewrite** (`/* /index.html`). This app has no client-side
+> router, and that rule would shadow every page under `/guides/`.
+
 ## What's in here
 
 | Path | Purpose |
@@ -31,7 +64,13 @@ static Field Guide layer into `public/` before Vite bundles the app.
 | `src/audio/soundEngine.safe-checkpoint.ts.bak` | Byte-identical checkpoint of the above |
 | `scripts/seo-content.mjs` | Source content for the five Field Guides |
 | `scripts/build-seo.mjs` | Renders guides, hub, `sitemap.xml`, `robots.txt`, JSON-LD |
+| `scripts/site-config.mjs` | Single source of truth for `SITE_ORIGIN` / `BASE_PATH` |
+| `scripts/check-no-secrets.mjs` | CI guard — fails on any credential or personal datum |
 | `public/guides/` | Generated crawlable pages (do not hand-edit) |
+| `public/_headers` | Per-route cache + security headers (Cloudflare Pages) |
+| `public/404.html` | Branded not-found page |
+| `docs/DEPLOYMENT.md` | Full deployment runbook |
+| `.github/workflows/ci.yml` | Secrets scan → typecheck → build on every push |
 
 ## Architecture notes
 
