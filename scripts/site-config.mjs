@@ -1,5 +1,5 @@
 /**
- * KISSA-01 · single source of truth for the public site origin and base path.
+ * Brew-master · single source of truth for the public site origin and base path.
  * ------------------------------------------------------------------
  * Resolution order for SITE_ORIGIN:
  *   1. process.env.SITE_ORIGIN        (CI / hosting dashboard env var)

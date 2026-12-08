@@ -1,6 +1,6 @@
 # Cloudflare Pages — verified setup
 
-The exact configuration for KISSA-01 on Cloudflare Pages, plus the failure
+The exact configuration for Brew-master on Cloudflare Pages, plus the failure
 modes you are most likely to hit and how to tell them apart.
 
 > Every setting below was validated by running the **exact** Cloudflare build
@@ -19,6 +19,11 @@ modes you are most likely to hit and how to tell them apart.
 | **Build output directory** | `dist` | ⚠️ **not** `public` — see §4 |
 | Root directory | *(blank)* | repo root |
 | **Node version** | `20` — set `NODE_VERSION=20` | ⚠️ see §4 |
+
+> The project name stays `kissa-01` even though the site is branded
+> **Brew-master**. The project name determines the `*.pages.dev` hostname and
+> changing it breaks the live deployment — see the naming note in
+> [`DEPLOYMENT.md`](./DEPLOYMENT.md).
 
 ### Environment variables
 

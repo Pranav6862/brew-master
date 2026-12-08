@@ -25,7 +25,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'src', 'lib', 'bleScale.ts');
 
 // Compile the module to a temporary ESM file so Node can import it.
-const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kissa-ble-'));
+const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'brew-master-ble-'));
 const outFile = path.join(outDir, 'bleScale.mjs');
 
 await build({

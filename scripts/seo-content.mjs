@@ -1,5 +1,5 @@
 /**
- * KISSA-01 · Field Guide content
+ * Brew-master · Field Guide content
  * ------------------------------------------------------------------
  * Every number below is either (a) a published standard or a documented
  * convention, or (b) read straight out of the live app's brew profiles in
@@ -15,16 +15,16 @@
 import { SITE_ORIGIN, PUBLIC_BASE_NO_SLASH, CONTENT_UPDATED } from './site-config.mjs';
 
 export const SITE = {
-  name: 'KISSA-01 Studio',
-  jpName: '喫茶零壱',
+  name: 'Brew-master Studio',
+  jpName: '珈琲職人',
   /** Scheme + host only — never a path. */
   origin: SITE_ORIGIN,
   /** Scheme + host + public base path — the prefix every absolute URL shares. */
   base: PUBLIC_BASE_NO_SLASH,
-  tagline: 'Japanese Coffee & Matcha Telemetry Lab',
+  tagline: 'Japanese Coffee & Matcha Brewing Simulator',
   /** The date the content was last changed — drives <lastmod> and dateModified. */
   updated: CONTENT_UPDATED,
-  publisher: 'KISSA-01 Studio',
+  publisher: 'Brew-master Studio',
 };
 
 /**
@@ -189,7 +189,7 @@ export const GUIDES = [
     title: 'Espresso Pressure and Flow Curve: How to Read and Dial In Your Shot',
     jpTitle: 'エスプレッソの圧力・流量曲線の読み方と ajuste方',
     description:
-      'What an espresso pressure curve and flow curve actually show, how to read them side by side, and the profiles used for 9-bar, 6-bar lever and variable-pressure machines.',
+      'How to read an espresso pressure curve and flow curve side by side, plus the 9-bar, 6-bar lever and variable-pressure profiles.',
     keywords: [
       'espresso pressure profile',
       'espresso flow rate chart',
@@ -234,7 +234,7 @@ export const GUIDES = [
         blocks: [
           {
             t: 'p',
-            text: 'Every machine falls into one of four families. KISSA-01 ships one profile for each so you can compare them on the same axes.',
+            text: 'Every machine falls into one of four families. Brew-master ships one profile for each so you can compare them on the same axes.',
           },
           {
             t: 'table',
@@ -248,12 +248,12 @@ export const GUIDES = [
           },
           {
             t: 'p',
-            text: 'In the KISSA-01 console these are the built-in curves. Open the app and the curve card plots pressure and flow together with the two annotated callouts, so you can compare a 6-bar lever shot directly against a 9-bar variable-pressure shot.',
+            text: 'In the Brew-master console these are the built-in curves. Open the app and the curve card plots pressure and flow together with the two annotated callouts, so you can compare a 6-bar lever shot directly against a 9-bar variable-pressure shot.',
           },
         ],
       },
       {
-        h2: 'Reading the KISSA-01 reference profiles',
+        h2: 'Reading the Brew-master reference profiles',
         blocks: [
           {
             t: 'h3',
@@ -277,7 +277,7 @@ export const GUIDES = [
           },
           {
             t: 'p',
-            text: 'Every KISSA-01 profile annotates two points on the curve — for example "11 bar, 16 s, 2.4 ml/s" on the Kyoto variable-pressure profile and "5.9 bar, 24 s, 3.0 ml/s" on the Osaka lever. These are the diagnostic landmarks: the peak and the taper. If your own shot misses both, the grind is wrong before anything else is.',
+            text: 'Every Brew-master profile annotates two points on the curve — for example "11 bar, 16 s, 2.4 ml/s" on the Kyoto variable-pressure profile and "5.9 bar, 24 s, 3.0 ml/s" on the Osaka lever. These are the diagnostic landmarks: the peak and the taper. If your own shot misses both, the grind is wrong before anything else is.',
           },
         ],
       },
@@ -307,7 +307,7 @@ export const GUIDES = [
         blocks: [
           {
             t: 'p',
-            text: 'A recipe tells you one target number. A curve shows the whole trajectory, including the failure modes, so you can match the shape of a good shot rather than chasing a single value. Because KISSA-01 runs the reference profiles on the same axes as your dial settings, you can change dose, bloom and pressure together and watch what the curve does before you pull a shot.',
+            text: 'A recipe tells you one target number. A curve shows the whole trajectory, including the failure modes, so you can match the shape of a good shot rather than chasing a single value. Because Brew-master runs the reference profiles on the same axes as your dial settings, you can change dose, bloom and pressure together and watch what the curve does before you pull a shot.',
           },
           {
             t: 'p',
@@ -327,7 +327,7 @@ export const GUIDES = [
       },
       {
         q: 'How do I read an espresso extraction curve?',
-        a: 'Plot time on the x-axis and both bar and millilitres per second on the y-axes, then look for three things: flow that rises promptly, pressure that stays within what your machine can hold without spiking, and no sudden drop to zero before cut-off. KISSA-01 draws both curves on one card with two annotated landmarks per profile.',
+        a: 'Plot time on the x-axis and both bar and millilitres per second on the y-axes, then look for three things: flow that rises promptly, pressure that stays within what your machine can hold without spiking, and no sudden drop to zero before cut-off. Brew-master draws both curves on one card with two annotated landmarks per profile.',
       },
       {
         q: 'What pressure should espresso be at?',
@@ -338,8 +338,8 @@ export const GUIDES = [
         a: 'A pressure spike means the puck is too restrictive for the pump to push through at the machine\u2019s set pressure — grind too fine, tamped unevenly, or an overfilled basket. Grind coarser in small steps and make sure the bed is level before changing anything else. Note that a spike is not the same as channelling: channelling shows up as erratic or uneven flow, often with the shot gushing faster in one channel.',
       },
       {
-        q: 'Does KISSA-01 need a Bluetooth coffee scale?',
-        a: 'No. Every curve, dial and readout is generated by a built-in simulation of the shot, so the console works with no hardware at all. KISSA-01 can also pair with a Bluetooth scale over Web Bluetooth, but the pairing step alone does not yet stream weight values, so the gram readout you see comes from the simulation rather than from your hardware.',
+        q: 'Does Brew-master need a Bluetooth coffee scale?',
+        a: 'No. Every curve, dial and readout is generated by a built-in simulation of the shot, so the console works with no hardware at all. Brew-master can also pair with a Bluetooth scale over Web Bluetooth, but the pairing step alone does not yet stream weight values, so the gram readout you see comes from the simulation rather than from your hardware.',
       },
     ],
     howTo: {
@@ -351,7 +351,7 @@ export const GUIDES = [
         },
         {
           name: 'Pull and record the curve',
-          text: 'Open the KISSA-01 curve card and watch pressure and flow together. Note whether flow reaches 1 to 2 ml/s in the first three seconds.',
+          text: 'Open the Brew-master curve card and watch pressure and flow together. Note whether flow reaches 1 to 2 ml/s in the first three seconds.',
         },
         {
           name: 'Correct the flow first',
@@ -382,7 +382,7 @@ export const GUIDES = [
     title: 'Coffee to Water Ratio: A Table for Every Brew Method',
     jpTitle: 'コーヒーと水の比率：抽出方法ごとの一覧表',
     description:
-      'A complete coffee-to-water ratio table for pour over, French press, AeroPress, espresso, cold brew and moka pot — with the SCA Golden Cup band, worked examples and the arithmetic behind it.',
+      'A coffee-to-water ratio table for pour over, French press, AeroPress, espresso, cold brew and moka pot, with the SCA Golden Cup band.',
     keywords: [
       'coffee to water ratio',
       'brew ratio',
@@ -524,7 +524,7 @@ export const GUIDES = [
           },
           {
             t: 'p',
-            text: 'KISSA-01 has a live ratio dial: set the dose and the ratio, and the curve card shows the resulting water target in grams next to the timing dial. Bloom timing is set separately on the bloom arc, so you can hold a recipe constant while you sweep the ratio and watch the numbers move.',
+            text: 'Brew-master has a live ratio dial: set the dose and the ratio, and the curve card shows the resulting water target in grams next to the timing dial. Bloom timing is set separately on the bloom arc, so you can hold a recipe constant while you sweep the ratio and watch the numbers move.',
           },
         ],
       },
@@ -548,7 +548,7 @@ export const GUIDES = [
       },
       {
         q: 'What ratio should I use for pour over?',
-        a: 'Start at 1:16. Use 1:15 for a fuller body, 1:17 to 1:18 for a lighter, more floral cup. The KISSA-01 Kyoto Nel Drip profile is a deliberately different convention: 22 g of coffee at 1:7.3, a 12-second bloom and 86 °C water over 45 seconds, which is the low-pressure cloth-filter style rather than a standard pour-over ratio.',
+        a: 'Start at 1:16. Use 1:15 for a fuller body, 1:17 to 1:18 for a lighter, more floral cup. The Brew-master Kyoto Nel Drip profile is a deliberately different convention: 22 g of coffee at 1:7.3, a 12-second bloom and 86 °C water over 45 seconds, which is the low-pressure cloth-filter style rather than a standard pour-over ratio.',
       },
       {
         q: 'What is a 1:2 espresso ratio?',
@@ -572,7 +572,7 @@ export const GUIDES = [
     title: 'Pour Over Bloom and Pours: Timing, Ratio and Flow',
     jpTitle: 'ハンドドリップの蒸らしと注ぎ：タイミング・比率・流量',
     description:
-      'How long to bloom, how much water to use, and how many pours to make — with pour schedules for V60, Kalita and Chemex and the flow numbers that tell you the bed is behaving.',
+      'How long to bloom, how much water and how many pours — with schedules for V60, Kalita and Chemex and the flow numbers that show the bed is behaving.',
     keywords: [
       'pour over timer',
       'coffee bloom ratio',
@@ -608,7 +608,7 @@ export const GUIDES = [
           },
           {
             t: 'note',
-            text: 'The KISSA-01 Kyoto nel drip profile uses a 12-second pre-bloom at 86 degrees Celsius with 22 g of coffee, followed by a low-pressure cloth pour that draws down slowly and evenly.',
+            text: 'The Brew-master Kyoto nel drip profile uses a 12-second pre-bloom at 86 degrees Celsius with 22 g of coffee, followed by a low-pressure cloth pour that draws down slowly and evenly.',
           },
         ],
       },
@@ -641,7 +641,7 @@ export const GUIDES = [
         blocks: [
           {
             t: 'p',
-            text: 'While you pour, watch the flow rate. It is the most direct read on whether the bed is behaving, and it is the number the KISSA-01 curve card plots. There is no universal millilitre-per-second figure — a paper filter, a cloth filter and a different dose each run differently — so read it as a change against your own last brew rather than against a fixed threshold.',
+            text: 'While you pour, watch the flow rate. It is the most direct read on whether the bed is behaving, and it is the number the Brew-master curve card plots. There is no universal millilitre-per-second figure — a paper filter, a cloth filter and a different dose each run differently — so read it as a change against your own last brew rather than against a fixed threshold.',
           },
           {
             t: 'table',
@@ -655,7 +655,7 @@ export const GUIDES = [
           },
           {
             t: 'p',
-            text: 'The Kyoto nel drip reference in KISSA-01 runs from 1.8 ml/s up to a peak of 9.6 ml/s, under a very low 0.6 to 1.8 bar of pressure. That is the signature of a flannel cloth filter, which resists far less than paper and lets the bed settle gently.',
+            text: 'The Kyoto nel drip reference in Brew-master runs from 1.8 ml/s up to a peak of 9.6 ml/s, under a very low 0.6 to 1.8 bar of pressure. That is the signature of a flannel cloth filter, which resists far less than paper and lets the bed settle gently.',
           },
         ],
       },
@@ -692,7 +692,7 @@ export const GUIDES = [
           },
           {
             t: 'p',
-            text: 'Run the schedule against the KISSA-01 timing dial, which holds the total brew time, the bloom timer and the temperature dial in one view. Set your own dose and ratio and the curve card shows the resulting water target in grams; the pour timings themselves are yours to run.',
+            text: 'Run the schedule against the Brew-master timing dial, which holds the total brew time, the bloom timer and the temperature dial in one view. Set your own dose and ratio and the curve card shows the resulting water target in grams; the pour timings themselves are yours to run.',
           },
         ],
       },
@@ -720,7 +720,7 @@ export const GUIDES = [
       },
       {
         q: 'What flow rate should a pour over have?',
-        a: 'There is no single right figure, because the rate depends on your brewer, dose and filter. The useful test is whether it is repeatable: brew the same recipe twice and compare. The Kyoto nel drip profile in KISSA-01 peaks at 9.6 ml/s under a flannel filter at very low pressure, which is why cloth filters tolerate faster flow than paper.',
+        a: 'There is no single right figure, because the rate depends on your brewer, dose and filter. The useful test is whether it is repeatable: brew the same recipe twice and compare. The Kyoto nel drip profile in Brew-master peaks at 9.6 ml/s under a flannel filter at very low pressure, which is why cloth filters tolerate faster flow than paper.',
       },
     ],
     howTo: {
@@ -798,7 +798,7 @@ export const GUIDES = [
           },
           {
             t: 'p',
-            text: 'The KISSA-01 Uji Matcha Koicha profile runs 4 g of matcha at a 1:11.25 ratio to 45 ml of output at 78 degrees Celsius, with the full dispersion taking 20 seconds and the peak flow reaching 11.4 ml/s as the chasen works the paste.',
+            text: 'The Brew-master Uji Matcha Koicha profile runs 4 g of matcha at a 1:11.25 ratio to 45 ml of output at 78 degrees Celsius, with the full dispersion taking 20 seconds and the peak flow reaching 11.4 ml/s as the chasen works the paste.',
           },
         ],
       },
@@ -822,7 +822,7 @@ export const GUIDES = [
           },
           {
             t: 'p',
-            text: 'Bring water to the boil and let it fall to temperature. In the KISSA-01 matcha profile the target is 78 degrees Celsius, which is a kettle that has been off the heat for roughly 30 to 40 seconds.',
+            text: 'Bring water to the boil and let it fall to temperature. In the Brew-master matcha profile the target is 78 degrees Celsius, which is a kettle that has been off the heat for roughly 30 to 40 seconds.',
           },
         ],
       },
@@ -893,7 +893,7 @@ export const GUIDES = [
           },
           {
             t: 'p',
-            text: 'For a middle path many drinkers prefer 1.5 to 2 g in about 60 ml of water at 80 °C — denser than textbook usucha, looser than koicha. The KISSA-01 matcha console lets you hold the dose and ratio on the dial while the timing and temperature run, so you can test it without rewriting anything.',
+            text: 'For a middle path many drinkers prefer 1.5 to 2 g in about 60 ml of water at 80 °C — denser than textbook usucha, looser than koicha. The Brew-master matcha console lets you hold the dose and ratio on the dial while the timing and temperature run, so you can test it without rewriting anything.',
           },
         ],
       },
@@ -961,7 +961,7 @@ export const GUIDES = [
     title: 'Japanese Kissaten Brew Methods: Nel Drip, Siphon, Lever and Hojicha',
     jpTitle: '喫茶店の抽出方法：ネルドリップ・サイフォン・レバー・ほうじ茶',
     description:
-      'How traditional Japanese kissaten methods differ from Western brewing — nel drip flannel filtration, siphon vacuum brewing, spring-lever espresso and hojicha microfoam.',
+      'How Japanese kissaten methods differ from Western brewing — nel drip, siphon, spring-lever espresso and hojicha microfoam.',
     keywords: [
       'kissaten coffee',
       'japanese coffee',
@@ -996,7 +996,7 @@ export const GUIDES = [
           },
           {
             t: 'p',
-            text: 'Every one of these methods ships in the KISSA-01 console as a selectable brew profile, plotted on the same pressure and flow axes so the differences are visible rather than merely described.',
+            text: 'Every one of these methods ships in the Brew-master console as a selectable brew profile, plotted on the same pressure and flow axes so the differences are visible rather than merely described.',
           },
         ],
       },
@@ -1009,7 +1009,7 @@ export const GUIDES = [
           },
           {
             t: 'p',
-            text: 'The KISSA-01 Kyoto Nel Drip profile uses 22 g of coffee at a 1:7.3 ratio to 160 ml of output at 86 °C, with a 12-second pre-bloom. Its flow curve peaks at 9.6 ml/s under 0.6 to 1.8 bar — several times less pressure than an espresso shot, and a very different ratio from a standard pour-over, which is why the cup tastes the way it does.',
+            text: 'The Brew-master Kyoto Nel Drip profile uses 22 g of coffee at a 1:7.3 ratio to 160 ml of output at 86 °C, with a 12-second pre-bloom. Its flow curve peaks at 9.6 ml/s under 0.6 to 1.8 bar — several times less pressure than an espresso shot, and a very different ratio from a standard pour-over, which is why the cup tastes the way it does.',
           },
           {
             t: 'p',
@@ -1026,7 +1026,7 @@ export const GUIDES = [
           },
           {
             t: 'p',
-            text: 'Because the grounds are fully immersed, extraction tends to be more complete and more even than a pour-over — though the cup is rounder and less transparent than a filtered one. The KISSA-01 Kyoto Syphon Vacuum profile runs 20 g at a 1:11 ratio to 220 ml at 91 °C over 50 seconds, and the flow curve shows the signature vacuum drawdown spiking to 17.5 ml/s before the chamber empties.',
+            text: 'Because the grounds are fully immersed, extraction tends to be more complete and more even than a pour-over — though the cup is rounder and less transparent than a filtered one. The Brew-master Kyoto Syphon Vacuum profile runs 20 g at a 1:11 ratio to 220 ml at 91 °C over 50 seconds, and the flow curve shows the signature vacuum drawdown spiking to 17.5 ml/s before the chamber empties.',
           },
           {
             t: 'p',
@@ -1043,7 +1043,7 @@ export const GUIDES = [
           },
           {
             t: 'p',
-            text: 'The KISSA-01 Osaka 6-Bar Lever profile uses 19 g at a 1:2.2 ratio to 41.8 g of yield over 34 seconds at 93 °C. The curve peaks at 8.8 bar around 12 seconds and then declines steadily through 5.9 bar to 3.2 bar. That long declining tail is the machine signature, and it is why lever profiles flatter light floral roasts.',
+            text: 'The Brew-master Osaka 6-Bar Lever profile uses 19 g at a 1:2.2 ratio to 41.8 g of yield over 34 seconds at 93 °C. The curve peaks at 8.8 bar around 12 seconds and then declines steadily through 5.9 bar to 3.2 bar. That long declining tail is the machine signature, and it is why lever profiles flatter light floral roasts.',
           },
           {
             t: 'p',
@@ -1060,7 +1060,7 @@ export const GUIDES = [
           },
           {
             t: 'p',
-            text: 'The KISSA-01 Hojicha Microfoam profile runs 6 g at a 1:30 ratio to 180 ml at 65 °C over 22 seconds, with a 4-second bloom and a peak flow of 15.2 ml/s as the steam folds the powder into the microfoam. The low temperature is deliberate: hojicha scorches quickly, and so does oat milk.',
+            text: 'The Brew-master Hojicha Microfoam profile runs 6 g at a 1:30 ratio to 180 ml at 65 °C over 22 seconds, with a 4-second bloom and a peak flow of 15.2 ml/s as the steam folds the powder into the microfoam. The low temperature is deliberate: hojicha scorches quickly, and so does oat milk.',
           },
           {
             t: 'p',
@@ -1083,7 +1083,7 @@ export const GUIDES = [
           },
           {
             t: 'p',
-            text: 'KISSA-01 runs free in the browser with no account and no hardware — the demo equipment mode simulates a connected grinder, scale and dripper, and every curve and timing readout works out of the box.',
+            text: 'Brew-master runs free in the browser with no account and no hardware — the demo equipment mode simulates a connected grinder, scale and dripper, and every curve and timing readout works out of the box.',
           },
         ],
       },
@@ -1107,11 +1107,11 @@ export const GUIDES = [
       },
       {
         q: 'Can I make kissaten-style coffee at home?',
-        a: 'Yes. Use a cotton tea filter bag if you have no flannel, drop your water temperature by about four degrees, pour slowly and continuously, and grind one step coarser than usual. KISSA-01 includes a Kyoto nel drip profile with the timings already set.',
+        a: 'Yes. Use a cotton tea filter bag if you have no flannel, drop your water temperature by about four degrees, pour slowly and continuously, and grind one step coarser than usual. Brew-master includes a Kyoto nel drip profile with the timings already set.',
       },
       {
         q: 'What temperature is best for hojicha?',
-        a: 'Around 85 to 90 °C for a whisked hojicha, and lower still for a milk drink — the KISSA-01 hojicha microfoam profile runs at 65 °C so the foam does not scorch.',
+        a: 'Around 85 to 90 °C for a whisked hojicha, and lower still for a milk drink — the Brew-master hojicha microfoam profile runs at 65 °C so the foam does not scorch.',
       },
     ],
     howTo: null,

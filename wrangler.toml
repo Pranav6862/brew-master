@@ -8,5 +8,5 @@ name = "kissa-01"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-11-29"
 
-# KISSA-01 has no server-side code, no bindings and no secrets.
+# Brew-master has no server-side code, no bindings and no secrets.
 # There is deliberately no [vars] section — the site is entirely static.

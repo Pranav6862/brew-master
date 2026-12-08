@@ -1,6 +1,6 @@
-# KISSA-01 — 喫茶零壱
+# Brew-master — 珈琲職人
 
-**Japanese Coffee & Matcha Telemetry Lab.** A tactile, zero-latency brewing console with a
+**Japanese Coffee ASMR & Brewing Simulator.** A tactile, zero-latency brewing console with a
 built-in Kyoto-cedar ASMR room, a canvas-drawn pressure/flow curve, and a shareable
 Tasting Card export.
 
@@ -29,7 +29,7 @@ npm run verify          # secrets scan → typecheck → build → preflight
 
 ### No secrets, ever
 
-KISSA-01 has **no backend**, so it needs no API keys, no tokens and no `.env`
+Brew-master has **no backend**, so it needs no API keys, no tokens and no `.env`
 values to build or run. `scripts/check-no-secrets.mjs` enforces that on every
 push via CI: it scans for cloud/GitHub/Stripe/Razorpay credentials, private
 keys, PAN/Aadhaar/card numbers, phone numbers and personal email addresses,

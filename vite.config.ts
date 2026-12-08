@@ -17,7 +17,7 @@ import { BASE_PATH, PUBLIC_BASE_NO_SLASH } from './scripts/site-config.mjs';
  */
 function siteOrigin(absoluteBase: string, base: string): Plugin {
   return {
-    name: 'kissa-site-origin',
+    name: 'brew-master-site-origin',
     transformIndexHtml: {
       order: 'pre',
       handler(html) {

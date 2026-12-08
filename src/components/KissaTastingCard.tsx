@@ -3,6 +3,14 @@ import { X, Sparkles, Copy, Check, Download, Coffee, ArrowUpRight, Link2, Clock 
 import { ShotLog, BrewProfile, BeanItem, SUPPORT_PAGE_URL, SUPPORT_PAGE_LIVE } from '../data/kissaData';
 import { DotMatrix } from './DotMatrix';
 import { soundEngine } from '../audio/soundEngine';
+import {
+  CARD_HEIGHT,
+  CARD_SCALE,
+  CARD_WIDTH,
+  DEFAULT_CURVE,
+  drawTastingCard,
+  tastingCardFilename,
+} from '../lib/tastingCardCanvas';
 
 interface KissaTastingCardProps {
   shot: ShotLog;
@@ -35,7 +43,7 @@ export const KissaTastingCard: React.FC<KissaTastingCardProps> = ({
   const handleCopySummary = async () => {
     soundEngine.playMechanicalClick(1.12, 0.85);
     const notes = (bean?.notes ?? ['Silky Crema', 'Yuzu', 'Sweet Cacao']).join(', ');
-    const summary = `KISSA-01 喫茶記録 · ${shot.beanName} (${shot.profileName})\nTemp: ${shot.temp}°C | Time: ${shot.durationSec}s | Peak: ${shot.peakBar.toFixed(1)} bar | Yield: ${shot.yieldGrams.toFixed(1)}g (${shot.ey} EY · ${shot.tds} TDS)\nNotes: ${notes}`;
+    const summary = `Brew-master 喫茶記録 · ${shot.beanName} (${shot.profileName})\nTemp: ${shot.temp}°C | Time: ${shot.durationSec}s | Peak: ${shot.peakBar.toFixed(1)} bar | Yield: ${shot.yieldGrams.toFixed(1)}g (${shot.ey} EY · ${shot.tds} TDS)\nNotes: ${notes}`;
     try {
       await navigator.clipboard.writeText(summary);
       setCopied(true);
@@ -60,12 +68,7 @@ export const KissaTastingCard: React.FC<KissaTastingCardProps> = ({
     }
   };
 
-  const pts = profile?.points ?? [
-    { t: 0, pressure: 2 },
-    { t: 0.3, pressure: 8 },
-    { t: 0.6, pressure: 10 },
-    { t: 1, pressure: 7 },
-  ];
+  const pts = profile?.points ?? DEFAULT_CURVE;
 
   const svgPath = pts
     .map((p, i) => {
@@ -75,148 +78,18 @@ export const KissaTastingCard: React.FC<KissaTastingCardProps> = ({
     })
     .join(' ');
 
-  const drawRoundedRect = (
-    ctx: CanvasRenderingContext2D,
-    x: number,
-    y: number,
-    width: number,
-    height: number,
-    radius: number
-  ) => {
-    const r = Math.min(radius, width / 2, height / 2);
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.lineTo(x + width - r, y);
-    ctx.quadraticCurveTo(x + width, y, x + width, y + r);
-    ctx.lineTo(x + width, y + height - r);
-    ctx.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
-    ctx.lineTo(x + r, y + height);
-    ctx.quadraticCurveTo(x, y + height, x, y + height - r);
-    ctx.lineTo(x, y + r);
-    ctx.quadraticCurveTo(x, y, x + r, y);
-    ctx.closePath();
-  };
-
   const handleDownloadPng = () => {
     soundEngine.playMechanicalClick(1.18, 0.9);
     const canvas = document.createElement('canvas');
-    const scale = 2;
-    const w = 420;
-    const h = 540;
-    canvas.width = w * scale;
-    canvas.height = h * scale;
+    canvas.width = CARD_WIDTH * CARD_SCALE;
+    canvas.height = CARD_HEIGHT * CARD_SCALE;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    ctx.scale(scale, scale);
+    ctx.scale(CARD_SCALE, CARD_SCALE);
+    drawTastingCard(ctx, shot, { bean, points: pts });
 
-    // Washi alabaster background
-    ctx.fillStyle = '#F3F3EF';
-    ctx.fillRect(0, 0, w, h);
-
-    // Outer subtle card border
-    ctx.strokeStyle = '#DCE2DE';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(16, 16, w - 32, h - 32);
-
-    // Header
-    ctx.fillStyle = '#6D7570';
-    ctx.font = '500 11px Inter, sans-serif';
-    ctx.fillText('KISSA-01  ·  喫茶記録  KISSA TASTING CARD', 34, 48);
-
-    // Bean title
-    ctx.fillStyle = '#1E211F';
-    ctx.font = '600 22px Inter, sans-serif';
-    ctx.fillText(shot.beanName, 34, 86, w - 68);
-
-    ctx.fillStyle = '#6B726D';
-    ctx.font = '400 13px Inter, sans-serif';
-    ctx.fillText(bean ? bean.jpName : shot.profileName, 34, 108, w - 68);
-
-    ctx.fillStyle = '#8B918D';
-    ctx.font = '400 11px Inter, sans-serif';
-    ctx.fillText(`${shot.profileName}  ·  ${shot.timestamp}`, 34, 128, w - 68);
-
-    // Sage curve box
-    ctx.fillStyle = '#88A798';
-    drawRoundedRect(ctx, 34, 148, w - 68, 130, 18);
-    ctx.fill();
-
-    ctx.fillStyle = 'rgba(255,255,255,0.85)';
-    ctx.font = '500 11px Inter, sans-serif';
-    ctx.fillText(`抽出曲線 · Extraction Curve`, 50, 172);
-    ctx.fillText(`Peak ${shot.peakBar.toFixed(1)} bar`, w - 125, 172);
-
-    // Curve line
-    ctx.strokeStyle = '#FFFFFF';
-    ctx.lineWidth = 2.6;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    pts.forEach((p, idx) => {
-      const px = 52 + p.t * (w - 104);
-      const py = 258 - (p.pressure / 14) * 66;
-      if (idx === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    });
-    ctx.stroke();
-
-    // 3 Metric boxes
-    const metrics = [
-      { label: '湯温 · Temp', val: `${shot.temp}°C` },
-      { label: '時間 · Time', val: `${shot.durationSec}s` },
-      { label: '抽出量 · Yield', val: `${shot.yieldGrams.toFixed(1)}g` },
-    ];
-    metrics.forEach((m, i) => {
-      const bx = 34 + i * 120;
-      ctx.fillStyle = '#E6E7E3';
-      drawRoundedRect(ctx, bx, 298, 112, 74, 14);
-      ctx.fill();
-
-      ctx.fillStyle = '#737874';
-      ctx.font = '400 10px Inter, sans-serif';
-      ctx.fillText(m.label, bx + 12, 320);
-
-      ctx.fillStyle = '#202321';
-      ctx.font = '600 20px monospace';
-      ctx.fillText(m.val, bx + 12, 352);
-    });
-
-    // Notes
-    ctx.fillStyle = '#6D736F';
-    ctx.font = '500 11px Inter, sans-serif';
-    ctx.fillText(`香味 · Tasting Notes (${shot.ey} EY · ${shot.tds} TDS)`, 34, 404, w - 120);
-    const notes = bean?.notes ?? ['Silky Crema', 'Yuzu', 'Sweet Cacao'];
-    ctx.fillStyle = '#2A2E2B';
-    ctx.font = '400 13px Inter, sans-serif';
-    ctx.fillText(notes.join('  ·  '), 34, 428, w - 120);
-    ctx.fillStyle = '#536E60';
-    ctx.font = '500 11px Inter, sans-serif';
-    ctx.fillText(shot.tasteNote ?? '甘味調和 · Sweet & Balanced', 34, 452, w - 120);
-
-    // Vermilion Hanko Stamp
-    ctx.save();
-    ctx.translate(w - 72, 456);
-    ctx.rotate(-0.1);
-    ctx.strokeStyle = '#C2503C';
-    ctx.lineWidth = 2.2;
-    drawRoundedRect(ctx, -28, -28, 56, 56, 10);
-    ctx.stroke();
-    ctx.fillStyle = '#C2503C';
-    ctx.font = '700 14px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('喫茶', 0, -4);
-    ctx.fillText('完印', 0, 14);
-    ctx.font = '600 7px Inter, sans-serif';
-    ctx.fillText('BREWED', 0, 24);
-    ctx.restore();
-
-    // Footer
-    ctx.fillStyle = '#8C928E';
-    ctx.font = '400 10px Inter, sans-serif';
-    ctx.fillText('KISSA-01 Kyoto Telemetry Lab', 34, 496);
-
-    const filename = `kissa-tasting-${shot.id}.png`;
+    const filename = tastingCardFilename(shot.id);
     const dataUrl = canvas.toDataURL('image/png');
     let href = dataUrl;
     let blobUrlToRevoke: string | null = null;
@@ -287,7 +160,7 @@ export const KissaTastingCard: React.FC<KissaTastingCardProps> = ({
         {/* Top Header */}
         <div className="flex items-center gap-2 text-[10px] tracking-[0.2em] uppercase text-[#6D7570]">
           <Sparkles className="w-3.5 h-3.5 text-[#7A9E8D]" />
-          <span>喫茶記録 · Kissa Tasting Card</span>
+          <span>喫茶記録 · Brew-master Tasting Card</span>
         </div>
 
         <div className="mt-3 pr-8">
@@ -416,7 +289,7 @@ export const KissaTastingCard: React.FC<KissaTastingCardProps> = ({
         <div className="mt-3 pt-2.5 border-t border-black/8 text-center">
           <p className="text-[10px] text-[#6E7470] mb-1.5">
             {SUPPORT_PAGE_LIVE
-              ? 'Indie studio · Your coffee tip keeps KISSA-01 100% free & ad-free'
+              ? 'Indie studio · Your coffee tip keeps Brew-master 100% free & ad-free'
               : 'Indie studio · Support page (UPI & PayPal) launching soon'}
           </p>
           {SUPPORT_PAGE_LIVE ? (

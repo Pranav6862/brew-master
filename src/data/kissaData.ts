@@ -3,7 +3,7 @@ import { BrewAudioMode } from '../audio/soundEngine';
 // ─────────────────────────────────────────────────────────────────────────────
 // SUPPORT PAGE (optional, one-time)
 // ─────────────────────────────────────────────────────────────────────────────
-// KISSA-01 links out to a HOSTED payment page — no checkout script, no API
+// Brew-master links out to a HOSTED payment page — no checkout script, no API
 // keys, no secrets in the bundle. Indian supporters pay via UPI; international
 // supporters pay via PayPal. Razorpay serves both from one page.
 //
@@ -285,8 +285,8 @@ export const BREW_PROFILES: BrewProfile[] = [
 
 export const INITIAL_EQUIPMENT: EquipmentItem[] = [
   {
-    id: 'kissa-90',
-    name: 'KISSA-90 LEVER',
+    id: 'brew-master-90',
+    name: 'BREW-MASTER-90 LEVER',
     jpSub: '単頭式 · Spring Tower',
     type: 'espresso',
     defaultProfileId: 'osaka-lever',
@@ -327,7 +327,7 @@ export const JAPANESE_BEANS: BeanItem[] = [
     id: 'arashiyama-mist',
     name: 'Arashiyama Mist Lot #04',
     jpName: '嵐山霧ブレンド · Arashiyama Blend',
-    roaster: 'Kissa Roastery · Kyoto',
+    roaster: 'Kiyomizu Roastery · Kyoto',
     origin: 'Ethiopia & Guatemala',
     roastLevel: '浅中煎り · Light-Medium',
     notes: ['White Peach', 'Yuzu Blossom', 'Raw Honey'],

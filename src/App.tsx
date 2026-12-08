@@ -57,6 +57,7 @@ import {
 } from './data/kissaData';
 import { soundEngine, AmbientMode } from './audio/soundEngine';
 import { connectScale, type ScaleConnection } from './lib/bleScale';
+import { MAX_PREFS_BYTES, STORAGE_KEY, migratePrefs } from './lib/prefsStorage';
 
 type NavTab = 'overview' | 'beans' | 'profiles' | 'analytics' | 'settings';
 
@@ -77,7 +78,9 @@ const KettleTankIcon: React.FC = () => (
   </svg>
 );
 
-const STORAGE_KEY = 'kissa-01-prefs-v1';
+// The localStorage key for user preferences, custom curves and shot logs,
+// plus the migration that moves an existing user's data off the pre-rename
+// key. See src/lib/prefsStorage.ts for the migration rules.
 
 interface StoredPrefs {
   themeId?: string;
@@ -92,8 +95,12 @@ interface StoredPrefs {
 
 function readStoredPrefs(): StoredPrefs {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw || raw.length > 200_000) return {};
+    // Reads the current key and, if it is empty, migrates the pre-rename
+    // key forward. A user who already used the app keeps their settings,
+    // their sculpted curves and their shot log instead of silently
+    // starting from defaults.
+    const { raw } = migratePrefs(localStorage);
+    if (!raw || raw.length > MAX_PREFS_BYTES) return {};
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
     const obj = parsed as Record<string, unknown>;
@@ -722,7 +729,7 @@ export function App() {
       const res = await deferredInstallPrompt.userChoice;
       if (res.outcome === 'accepted') {
         setIsStandalone(true);
-        showToast('導入完了 · KISSA-01 Installed');
+        showToast('導入完了 · Brew-master Installed');
       }
       setDeferredInstallPrompt(null);
     } catch {
@@ -762,7 +769,7 @@ export function App() {
     }
     const newItem: EquipmentItem = {
       id: 'kettle-kyoto',
-      name: 'KISSA KETTLE',
+      name: 'BREW-MASTER KETTLE',
       jpSub: '銅製細口 · Copper Kettle',
       type: 'kettle',
       defaultProfileId: 'nel-drip',
@@ -773,7 +780,7 @@ export function App() {
     setSelectedEquipId(newItem.id);
     setPodsOnline((p) => Math.min(11, p + 1));
     handleSelectProfile('nel-drip');
-    showToast('接続完了 · Paired Kissa Gooseneck Kettle');
+    showToast('接続完了 · Paired Brew-master Gooseneck Kettle');
   };
 
   const handleAdjustDial = useCallback(
@@ -870,7 +877,7 @@ export function App() {
       selected &&
       (eq.type === 'grinder' ? isGrinding : isBrewing);
 
-    if (eq.id === 'kissa-90') {
+    if (eq.id === 'brew-master-90') {
       return <MachineAres90 className="w-12 h-12" selected={selected} active={active} />;
     }
     if (eq.id === 'kyoto-pid') {
@@ -886,7 +893,7 @@ export function App() {
   };
 
   const tabTitles: Record<NavTab, { en: string; jp: string }> = {
-    overview: { en: 'KISSA-01 Studio', jp: `概要 · ${activeBean.name}` },
+    overview: { en: 'Brew-master', jp: `概要 · ${activeBean.name}` },
     beans: { en: 'Roastery Vault', jp: '豆蔵 · Curated Beans & Matcha' },
     profiles: { en: 'Brew Recipes', jp: '抽出譜 · Extraction Profiles' },
     analytics: { en: 'Analytics', jp: '詳細分析 · Shot History & TDS' },
@@ -945,7 +952,7 @@ export function App() {
                 setActiveTab('overview');
               }}
               className="tactile-btn relative w-11 h-11 rounded-full bg-white flex items-center justify-center shadow-[0_6px_18px_rgba(0,0,0,0.05)] hover:shadow-[0_8px_22px_rgba(0,0,0,0.08)]"
-              title="KISSA-01 Studio Home"
+              title="Brew-master Studio Home"
             >
               <KissaToriiLogo />
             </button>
@@ -1394,7 +1401,7 @@ export function App() {
 
                   {/* Column 2: Center Hero Dial + Start Brew + Bottom 5 Tactile Controls */}
                   <div className="lg:col-span-6 flex flex-col items-center justify-between py-2">
-                    {/* Subtle Active Lot & Ratio Ribbon (Signature KISSA-01 Touch) */}
+                    {/* Subtle Active Lot & Ratio Ribbon (Signature Brew-master Touch) */}
                     <button
                       type="button"
                       onClick={() => {
@@ -1743,6 +1750,14 @@ export function App() {
                   <span>{g.en}</span>
                 </a>
               ))}
+              <a
+                href={`${import.meta.env.BASE_URL}ambience/`}
+                className="underline-offset-2 transition-colors hover:text-[#C2503C] hover:underline"
+              >
+                <span className="text-[#8A877E]">店内音</span>
+                <span className="mx-1.5 text-[#C2BFB6]">/</span>
+                <span>Ambience &amp; ASMR</span>
+              </a>
               <a
                 href={`${import.meta.env.BASE_URL}about/`}
                 className="underline-offset-2 transition-colors hover:text-[#C2503C] hover:underline"

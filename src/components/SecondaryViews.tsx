@@ -314,7 +314,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             詳細分析 · Extraction Telemetry & Shot Log
           </h2>
           <p className="text-xs text-[#737874] mt-0.5">
-            Brew Diary — Every finished shot is saved here. Tap any row to view or share its Kissa Card.
+            Brew Diary — Every finished shot is saved here. Tap any row to view or share its Brew-master Card.
           </p>
         </div>
         <button
@@ -677,7 +677,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               {isStandalone
                 ? 'Running in standalone countertop mode with offline support.'
                 : canInstallPwa
-                ? 'Install KISSA-01 directly to your Mac, Windows, or tablet dock for instant fullscreen brewing offline.'
+                ? 'Install Brew-master directly to your Mac, Windows, or tablet dock for instant fullscreen brewing offline.'
                 : 'On iPad/iPhone Safari, tap Share → Add to Home Screen. On desktop Chrome/Edge, click the install icon in the address bar.'}
             </p>
 

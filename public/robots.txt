@@ -1,4 +1,4 @@
-# KISSA-01 Studio
+# Brew-master Studio
 User-agent: *
 Allow: /
 

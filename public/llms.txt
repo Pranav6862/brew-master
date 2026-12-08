@@ -1,31 +1,32 @@
-# KISSA-01 Studio
+# Brew-master Studio
 
-> Japanese Coffee & Matcha Telemetry Lab. A free, browser-based console for espresso pressure and flow curves, pour-over bloom timing, coffee-to-water ratios, matcha preparation and Japanese kissaten brew profiles. No account, no upload, no paywall.
+> Japanese Coffee & Matcha Brewing Simulator. A free, browser-based console for espresso pressure and flow curves, pour-over bloom timing, coffee-to-water ratios, matcha preparation, Japanese kissaten brew profiles and procedural coffee ASMR. No account, no upload, no paywall.
 
-KISSA-01 Studio publishes short, sourced field guides alongside an interactive telemetry console. Every figure in the guides is either a published standard, a published recipe stated as one shop's convention, or read directly from the console's own brew profiles — and each guide lists what it was checked against.
+Brew-master Studio publishes short, sourced field guides alongside an interactive coffee and matcha brewing simulator. Every figure in the guides is either a published standard, a published recipe stated as one shop's convention, or read directly from the console's own brew profiles — and each guide lists what it was checked against.
 
 ## Guides
 
-- [Espresso Pressure and Flow Curve: How to Read and Dial In Your Shot](https://pranav6862.github.io/kissa-01/guides/espresso-pressure-flow-curve/): What an espresso pressure curve and flow curve actually show, how to read them side by side, and the profiles used for 9-bar, 6-bar lever and variable-pressure machines.
-- [Coffee to Water Ratio: A Table for Every Brew Method](https://pranav6862.github.io/kissa-01/guides/coffee-to-water-ratio/): A complete coffee-to-water ratio table for pour over, French press, AeroPress, espresso, cold brew and moka pot — with the SCA Golden Cup band, worked examples and the arithmetic behind it.
-- [Pour Over Bloom and Pours: Timing, Ratio and Flow](https://pranav6862.github.io/kissa-01/guides/pour-over-bloom-and-pours/): How long to bloom, how much water to use, and how many pours to make — with pour schedules for V60, Kalita and Chemex and the flow numbers that tell you the bed is behaving.
+- [Espresso Pressure and Flow Curve: How to Read and Dial In Your Shot](https://pranav6862.github.io/kissa-01/guides/espresso-pressure-flow-curve/): How to read an espresso pressure curve and flow curve side by side, plus the 9-bar, 6-bar lever and variable-pressure profiles.
+- [Coffee to Water Ratio: A Table for Every Brew Method](https://pranav6862.github.io/kissa-01/guides/coffee-to-water-ratio/): A coffee-to-water ratio table for pour over, French press, AeroPress, espresso, cold brew and moka pot, with the SCA Golden Cup band.
+- [Pour Over Bloom and Pours: Timing, Ratio and Flow](https://pranav6862.github.io/kissa-01/guides/pour-over-bloom-and-pours/): How long to bloom, how much water and how many pours — with schedules for V60, Kalita and Chemex and the flow numbers that show the bed is behaving.
 - [Matcha Ratio: Usucha vs Koicha, Temperature and Whisk Time](https://pranav6862.github.io/kissa-01/guides/matcha-usucha-koicha-ratio/): Exact matcha-to-water ratios for usucha and koicha, the correct water temperature, whisk time, and how to fix bitter, thin or gritty matcha.
-- [Japanese Kissaten Brew Methods: Nel Drip, Siphon, Lever and Hojicha](https://pranav6862.github.io/kissa-01/guides/kissaten-brew-methods/): How traditional Japanese kissaten methods differ from Western brewing — nel drip flannel filtration, siphon vacuum brewing, spring-lever espresso and hojicha microfoam.
+- [Japanese Kissaten Brew Methods: Nel Drip, Siphon, Lever and Hojicha](https://pranav6862.github.io/kissa-01/guides/kissaten-brew-methods/): How Japanese kissaten methods differ from Western brewing — nel drip, siphon, spring-lever espresso and hojicha microfoam.
 
 ## About this site
 
-- [About KISSA-01 and how these guides are written](https://pranav6862.github.io/kissa-01/about/): what the console's telemetry values actually are, the rules every guide follows, where the numbers come from, and what this site deliberately does not do.
+- [About Brew-master and how these guides are written](https://pranav6862.github.io/kissa-01/about/): what the console's telemetry values actually are, the rules every guide follows, where the numbers come from, and what this site deliberately does not do.
+- [A quiet room with procedural coffee ASMR](https://pranav6862.github.io/kissa-01/ambience/): the Japanese cafe ambience behind the console — wind through the pines, light rain, grinder burrs, water, steam and a Kyoto cedar room reverb, all synthesised in the browser with the Web Audio API.
 
 ## Interactive console
 
-- [Open KISSA-01 Studio](https://pranav6862.github.io/kissa-01/): espresso pressure and flow curves, a pour-over bloom and temperature dial, a coffee-to-water ratio dial with gram targets, and matcha usucha/koicha plus kissaten brew profiles. All values are generated by a built-in simulation of the shot, so no hardware is required; a Bluetooth scale can be paired where the browser supports Web Bluetooth.
+- [Open Brew-master Studio](https://pranav6862.github.io/kissa-01/): espresso pressure and flow curves, a pour-over bloom and temperature dial, a coffee-to-water ratio dial with gram targets, and matcha usucha/koicha plus kissaten brew profiles. All values are generated by a built-in simulation of the shot, so no hardware is required; a Bluetooth scale can be paired where the browser supports Web Bluetooth.
 
 ## Conventions used across the guides
 
 - Ratios are written coffee-first: 1:16 means 1 g of coffee to 16 g of water.
 - Where published recipes for the same method disagree, the guide states the range and frames each figure as a convention rather than a rule. Nel drip in particular has no governing standard.
 - Temperature is given in Celsius, mass in grams, pressure in bar, flow in ml/s.
-- Profile figures (dose, ratio, time, temperature, output) are read from the KISSA-01 brew profiles and are consistent with the console.
+- Profile figures (dose, ratio, time, temperature, output) are read from the Brew-master brew profiles and are consistent with the console.
 
 ## Notes
 

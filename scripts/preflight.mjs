@@ -142,9 +142,9 @@ for (const loc of locs) {
     break;
   }
 }
-// / + /about/ + /guides/ + 5 guides
-if (locs.length !== 8) {
-  warn(`sitemap has ${locs.length} URLs (expected 8: / + /about/ + /guides/ + 5 guides)`);
+// / + /about/ + /ambience/ + /guides/ + 5 guides
+if (locs.length !== 9) {
+  warn(`sitemap has ${locs.length} URLs (expected 9: / + /about/ + /ambience/ + /guides/ + 5 guides)`);
 }
 
 const robots = read('robots.txt') || '';
@@ -204,6 +204,28 @@ if (!aboutHtml) {
       JSON.parse(json);
     } catch (e) {
       err(`dist/about/index.html has invalid JSON-LD: ${e.message}`);
+    }
+  }
+}
+
+/* ------------------------------------------------------------- ambience page */
+const ambienceHtml = read('ambience/index.html') || '';
+if (!ambienceHtml) {
+  err('dist/ambience/index.html is missing');
+} else {
+  const c = (ambienceHtml.match(/<link rel="canonical" href="([^"]+)"/) || [])[1];
+  if (c !== `${expectedPublicBase}ambience/`) {
+    err(`ambience canonical is "${c}" but should be "${expectedPublicBase}ambience/"`);
+  }
+  const blocks = [...ambienceHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  if (!blocks.length) {
+    err('dist/ambience/index.html has no JSON-LD');
+  }
+  for (const [, json] of blocks) {
+    try {
+      JSON.parse(json);
+    } catch (e) {
+      err(`dist/ambience/index.html has invalid JSON-LD: ${e.message}`);
     }
   }
 }

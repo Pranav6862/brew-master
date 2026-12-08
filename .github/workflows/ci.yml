@@ -23,11 +23,17 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # Guard first: KISSA-01 has no backend, so it needs no keys. Fail before
+      # Guard first: Brew-master has no backend, so it needs no keys. Fail before
       # anything is built or published if a credential or personal identifier
       # has been committed.
       - name: Scan for secrets and personal data
         run: node scripts/check-no-secrets.mjs
+
+      # The site was renamed from KISSA-01 to Brew-master. A half-finished
+      # rename is invisible to the other checks — they test that the site
+      # works, not that it is branded correctly.
+      - name: Check for stale brand names
+        run: node scripts/check-brand.mjs
 
       - name: Type check
         run: npx tsc --noEmit
@@ -37,6 +43,14 @@ jobs:
       # directly rather than only through the browser.
       - name: Test BLE weight parsers
         run: node scripts/test-ble-parsers.mjs
+
+      - name: Test localStorage migration
+        run: node scripts/test-prefs-migration.mjs
+
+      # The tasting card is a PNG users download and share, so its branding
+      # and its layout are checked rather than assumed.
+      - name: Test tasting card export
+        run: node scripts/test-tasting-card.mjs
 
       - name: Build (includes SEO generation)
         run: npm run build

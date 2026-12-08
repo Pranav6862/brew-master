@@ -1,7 +1,16 @@
-# Deployment Runbook — KISSA-01
+# Deployment Runbook — Brew-master
 
 Everything needed to ship this to production. Written so a deploy can be done
 without reverse-engineering the codebase.
+
+> **Note on naming.** The public brand is **Brew-master**, but the deployment
+> identifiers still carry the old name on purpose: the GitHub repository
+> (`Pranav6862/kissa-01`), the GitHub Pages path (`/kissa-01/`), the Cloudflare
+> Pages project (`kissa-01`) and the custom domain (`kissa-01.studio`).
+> Renaming a project or a domain changes live URLs, DNS records and canonicals
+> — that is a separate, explicitly-requested operation, not part of a visual
+> rebrand. If you do rename them, do the dashboard first, then this file, then
+> `SITE_ORIGIN`, and rebuild so every canonical moves in the same deploy.
 
 ---
 
@@ -179,7 +188,7 @@ Google's quality signals. Build them before you want traffic.
 
 - [ ] `/privacy` — what you collect (answer: *nothing*; all data is in
       `localStorage` on the user's device) + the `localStorage` detail
-- [ ] `/about` — what KISSA-01 is, who makes it, how it's funded
+- [ ] `/about` — what Brew-master is, who makes it, how it's funded
 - [ ] `/contact` — a real, monitored address
 - [ ] `/terms` — needed anyway for a paid Pro tier
 - [ ] `/ads.txt` — only after applying to an ad network
@@ -248,7 +257,7 @@ content whenever online and the app still works offline. It caches only
 same-origin GETs and skips `/src/`, `/@` and `/node_modules/`.
 
 **Bump `CACHE_NAME` when you change the shell** (currently
-`kissa-01-cache-v3`). Old caches are deleted on `activate`, so a stale
+`brew-master-cache-v5`). Old caches are deleted on `activate`, so a stale
 version self-heals — but bump it anyway so returning users get the new shell
 immediately.
 

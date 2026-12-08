@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kissa-01-cache-v3';
+const CACHE_NAME = 'brew-master-cache-v5';
 const APP_SHELL = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png', './favicon.svg'];
 
 self.addEventListener('install', (event) => {

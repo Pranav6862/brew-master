@@ -1,5 +1,5 @@
 /**
- * KISSA-01 · Bluetooth scale bridge
+ * Brew-master · Bluetooth scale bridge
  * ------------------------------------------------------------------
  * Connects to a Bluetooth Low Energy kitchen scale over Web Bluetooth and
  * reads REAL weight values from a GATT characteristic.

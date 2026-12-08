@@ -3,7 +3,7 @@
  * Guard: fail the build if anything that looks like a credential or like
  * personal data is committed.
  *
- * This exists because KISSA-01 is a public repo with no backend — there is
+ * This exists because Brew-master is a public repo with no backend — there is
  * legitimately NO reason for a secret, a key, or a personal identifier to
  * ever appear in it. Anything that trips this is either a mistake or a
  * deliberate leak, and must be caught before it reaches the remote.
@@ -129,5 +129,5 @@ for (const f of findings) {
   console.error(`  [${tag}] ${f.id}  ${f.file}:${f.line}`);
   console.error(`             ${f.text}`);
 }
-console.error('\n[secrets] Commit nothing until these are removed. KISSA-01 has no backend — it needs no keys.');
+console.error('\n[secrets] Commit nothing until these are removed. Brew-master has no backend — it needs no keys.');
 process.exit(1);

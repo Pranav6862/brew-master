@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * KISSA-01 · static SEO layer
+ * Brew-master · static SEO layer
  * ------------------------------------------------------------------
  * Renders the Field Guide pages, the guide index, sitemap.xml and
  * robots.txt into ./public so they ship with the Vite build and are
@@ -180,12 +180,12 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="${BASE_PATH}">${BRAND_SVG}<span><b>KISSA-01</b><span>喫茶零壱 · Field Guide</span></span></a>
+  <a class="brand" href="${BASE_PATH}">${BRAND_SVG}<span><b>Brew-master</b><span>珈琲職人 · Field Guide</span></span></a>
   <nav class="guide"><a href="${BASE_PATH}">App</a><a href="${BASE_PATH}guides/">All guides</a></nav>
 </div></header>
 <main>${body}</main>
 <footer class="site"><div class="wrap">
-  <a href="${BASE_PATH}">KISSA-01 Studio</a><a href="${BASE_PATH}guides/">Field Guide</a>
+  <a href="${BASE_PATH}">Brew-master Studio</a><a href="${BASE_PATH}guides/">Field Guide</a>
   <a href="${BASE_PATH}about/">About</a>
   <a href="${BASE_PATH}sitemap.xml">Sitemap</a>
   <a href="${BASE_PATH}llms.txt">llms.txt</a>
@@ -209,7 +209,7 @@ function guideBody(g) {
   const sourcesHtml = sources.length
     ? `<section class="sources">
       <h2 class="sec">Sources and references</h2>
-      <p class="sources-intro">Every figure in this guide is either a published standard, a published recipe treated as one shop's convention, or read directly from the KISSA-01 brew profiles. The list below is what it was checked against.</p>
+      <p class="sources-intro">Every figure in this guide is either a published standard, a published recipe treated as one shop's convention, or read directly from the Brew-master brew profiles. The list below is what it was checked against.</p>
       <ol class="sources-list">
         ${sources
           .map(
@@ -260,8 +260,8 @@ function guideBody(g) {
 
     <div class="cta">
       <h2>Put it into practice</h2>
-      <p>Open the KISSA-01 telemetry console and dial the same numbers live — pressure and flow curves, a timing dial and a ratio dial, all running in your browser with no account and no hardware.</p>
-      <a href="${BASE_PATH}">Open KISSA-01 Studio</a>
+      <p>Open the Brew-master telemetry console and dial the same numbers live — pressure and flow curves, a timing dial and a ratio dial, all running in your browser with no account and no hardware.</p>
+      <a href="${BASE_PATH}">Open Brew-master Studio</a>
     </div>
 
     ${related ? `<section><h2 class="sec">Related guides</h2><div class="related">${related}</div></section>` : ''}
@@ -269,7 +269,7 @@ function guideBody(g) {
     ${sourcesHtml}
 
     <div class="author">
-      <b>Written by the ${esc(SITE.name)} bench</b> — an independent, anonymous studio publishing free tools and field guides for Japanese coffee and matcha brewing. Every figure quoted here is either a published standard or read directly from the KISSA-01 brew profiles.
+      <b>Written by the ${esc(SITE.name)} bench</b> — an independent, anonymous studio publishing free tools and field guides for Japanese coffee and matcha brewing. Every figure quoted here is either a published standard or read directly from the Brew-master brew profiles.
       <div class="updated">Last updated ${g.dateModified || SITE.updated}</div>
     </div>
   </article>
@@ -333,7 +333,7 @@ function guideJsonLd(g) {
       '@type': 'BreadcrumbList',
       '@id': `${url}#breadcrumb`,
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'KISSA-01 Studio', item: `${SITE.base}/` },
+        { '@type': 'ListItem', position: 1, name: 'Brew-master Studio', item: `${SITE.base}/` },
         { '@type': 'ListItem', position: 2, name: 'Field Guide', item: `${SITE.base}/guides/` },
         { '@type': 'ListItem', position: 3, name: g.title, item: url },
       ],
@@ -401,17 +401,17 @@ for (const g of GUIDES) {
 const indexBody = `<div class="wrap">
   <article>
     <p class="eyebrow">Field Guide · フィールドガイド</p>
-    <h1>Coffee and matcha guides from the KISSA-01 bench</h1>
+    <h1>Coffee and matcha guides from the Brew-master bench</h1>
     <p class="lede">Short, specific, standards-referenced guides on espresso extraction, pour over, matcha and Japanese kissaten brewing.</p>
 
     <div class="answer">
       <h2>What this is</h2>
-      <p>KISSA-01 is a free browser-based coffee and matcha telemetry lab. The console visualises espresso pressure and flow curves, times pour-over bloom and pours, dials coffee-to-water ratios in grams, and ships kissaten brew profiles from Kyoto, Osaka and Uji. These guides explain what the curves mean and give the reference numbers behind them.</p>
+      <p>Brew-master is a free browser-based coffee and matcha brewing simulator. The console visualises espresso pressure and flow curves, times pour-over bloom and pours, dials coffee-to-water ratios in grams, and ships kissaten brew profiles from Kyoto, Osaka and Uji. These guides explain what the curves mean and give the reference numbers behind them.</p>
     </div>
 
     <div class="answer" style="background:#FBFAF7">
       <h2>How these guides are written</h2>
-      <p>Every number here is one of three things, and each guide says which: a published standard (the SCA Golden Cup band, the Bluetooth SIG weight characteristic), a published recipe <em>stated as one shop's convention</em>, or a figure read directly from the KISSA-01 brew profiles. Where published recipes for the same method genuinely disagree — nel drip runs from roughly 1:4 to 1:15 by weight across the recipes we checked — the guide gives the range instead of picking a winner.</p>
+      <p>Every number here is one of three things, and each guide says which: a published standard (the SCA Golden Cup band, the Bluetooth SIG weight characteristic), a published recipe <em>stated as one shop's convention</em>, or a figure read directly from the Brew-master brew profiles. Where published recipes for the same method genuinely disagree — nel drip runs from roughly 1:4 to 1:15 by weight across the recipes we checked — the guide gives the range instead of picking a winner.</p>
       <p>Each guide ends with the list of sources it was checked against, and those sources are marked as schema.org citations. Claims we could not verify are left out rather than smoothed over.</p>
       <p><a href="${BASE_PATH}about/">Read the full methodology</a>, including what the console's telemetry values are — and are not.</p>
     </div>
@@ -429,7 +429,14 @@ const indexBody = `<div class="wrap">
     <div class="cta">
       <h2>Open the console</h2>
       <p>Everything here is testable live. No account, no upload, no hardware required.</p>
-      <a href="${BASE_PATH}">Open KISSA-01 Studio</a>
+      <a href="${BASE_PATH}">Open Brew-master Studio</a>
+    </div>
+
+    <div class="related">
+      <a href="${BASE_PATH}ambience/">
+        <b>A quiet room with procedural coffee ASMR</b>
+        <span>Wind through the pines, light rain and the Kyoto cedar room behind the console</span>
+      </a>
     </div>
 
     <div class="author">
@@ -444,7 +451,7 @@ writeFileSync(
   pageShell({
     title: `Coffee & Matcha Field Guide — Ratios, Curves, Brewing | ${SITE.name}`,
     description:
-      'Free, standards-referenced guides to espresso pressure and flow curves, coffee-to-water ratios, pour over bloom timing, matcha usucha and koicha ratios, and Japanese kissaten brewing methods.',
+      'Free, standards-referenced guides to espresso pressure and flow curves, coffee-to-water ratios, pour over bloom timing, matcha ratios and kissaten brewing.',
     canonical: `${SITE.base}/guides/`,
     ogType: 'website',
     jsonLd: {
@@ -456,7 +463,7 @@ writeFileSync(
           url: `${SITE.base}/guides/`,
           name: 'Coffee & Matcha Field Guide',
           description:
-            'Standards-referenced guides to espresso extraction, pour over, matcha and kissaten brewing from KISSA-01 Studio.',
+            'Standards-referenced guides to espresso extraction, pour over, matcha and kissaten brewing from Brew-master Studio.',
           isPartOf: { '@id': `${SITE.base}/` },
           inLanguage: 'en',
           dateModified: SITE.updated,
@@ -472,7 +479,7 @@ writeFileSync(
           '@type': 'BreadcrumbList',
           '@id': `${SITE.base}/guides/#breadcrumb`,
           itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'KISSA-01 Studio', item: `${SITE.base}/` },
+            { '@type': 'ListItem', position: 1, name: 'Brew-master Studio', item: `${SITE.base}/` },
             { '@type': 'ListItem', position: 2, name: 'Field Guide', item: `${SITE.base}/guides/` },
           ],
         },
@@ -490,12 +497,12 @@ writeFileSync(
 const aboutBody = `<div class="wrap">
   <article>
     <p class="eyebrow">About · はじめに</p>
-    <h1>About KISSA-01 and how these guides are written</h1>
+    <h1>About Brew-master and how these guides are written</h1>
     <p class="lede">What the console is, what its numbers are, and the rules the Field Guide follows.</p>
 
     <div class="answer">
       <h2>Short answer</h2>
-      <p>KISSA-01 Studio is an independent, anonymous workshop publishing free tools and field guides for Japanese coffee and matcha brewing. The console is a telemetry simulator: its pressure, flow, temperature and yield values are computed from a selected brew profile, not read from hardware. A Bluetooth scale can be paired where the browser supports Web Bluetooth, and the console then shows that scale's live weight readings and says so. The guides are written from published standards and published recipes, and every guide lists the sources it was checked against.</p>
+      <p>Brew-master Studio is an independent, anonymous workshop publishing free tools and field guides for Japanese coffee and matcha brewing. The console is a brewing simulator: its pressure, flow, temperature and yield values are computed from a selected brew profile, not read from hardware. A Bluetooth scale can be paired where the browser supports Web Bluetooth, and the console then shows that scale's live weight readings and says so. The guides are written from published standards and published recipes, and every guide lists the sources it was checked against.</p>
     </div>
 
     <section><h2 class="sec">What the console actually does</h2>
@@ -521,7 +528,7 @@ const aboutBody = `<div class="wrap">
 
     <section><h2 class="sec">How a guide is written</h2>
       <ol>
-        <li><strong>Every figure is one of three kinds, and the guide says which.</strong> A published standard, a published recipe treated as one shop's convention, or a value read from a KISSA-01 brew profile.</li>
+        <li><strong>Every figure is one of three kinds, and the guide says which.</strong> A published standard, a published recipe treated as one shop's convention, or a value read from a Brew-master brew profile.</li>
         <li><strong>Where recipes disagree, the guide gives the range.</strong> Nel drip has no governing standard: published recipes run from roughly 1:4 to 1:15 by weight and from about 2:40 to 4:30 in total time. A guide that picked one and called it <em>the</em> ratio would be wrong, so these guides state the spread and name the shops.</li>
         <li><strong>Universal thresholds become comparisons.</strong> "Below 2 ml/s" depends on your brewer, dose and filter. The guides point at a change against your own last brew instead.</li>
         <li><strong>Unverified claims are left out.</strong> A number nobody can source does not get published, even when it would round out a table.</li>
@@ -564,9 +571,9 @@ mkdirSync(aboutDir, { recursive: true });
 writeFileSync(
   join(aboutDir, 'index.html'),
   pageShell({
-    title: `About KISSA-01 — How the Console and Field Guides Work | ${SITE.name}`,
+    title: `About Brew-master — How the Console and Field Guides Work | ${SITE.name}`,
     description:
-      'What KISSA-01 Studio is, what the console telemetry values actually are, how the Field Guide sources its figures, and what this site deliberately does not do.',
+      'What Brew-master Studio is, what the console values actually are, how the Field Guide sources its figures, and what this site does not do.',
     canonical: `${SITE.base}/about/`,
     ogType: 'website',
     jsonLd: {
@@ -576,9 +583,9 @@ writeFileSync(
           '@type': 'AboutPage',
           '@id': `${SITE.base}/about/#webpage`,
           url: `${SITE.base}/about/`,
-          name: 'About KISSA-01 and how these guides are written',
+          name: 'About Brew-master and how these guides are written',
           description:
-            'What KISSA-01 Studio is, what the console telemetry values are, how the Field Guide sources its figures, and what this site does not do.',
+            'What Brew-master Studio is, what the console telemetry values are, how the Field Guide sources its figures, and what this site does not do.',
           isPartOf: { '@id': `${SITE.base}/` },
           inLanguage: 'en',
           dateModified: SITE.updated,
@@ -588,7 +595,7 @@ writeFileSync(
           '@type': 'BreadcrumbList',
           '@id': `${SITE.base}/about/#breadcrumb`,
           itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'KISSA-01 Studio', item: `${SITE.base}/` },
+            { '@type': 'ListItem', position: 1, name: 'Brew-master Studio', item: `${SITE.base}/` },
             { '@type': 'ListItem', position: 2, name: 'About', item: `${SITE.base}/about/` },
           ],
         },
@@ -598,11 +605,145 @@ writeFileSync(
   })
 );
 
+
+/* ambience -------------------------------------------------------------
+ * The one intent with no existing coverage: coffee ASMR and Japanese
+ * cafe ambience. It is built from the real sound engine in
+ * src/audio/soundEngine.ts — the modes, the one-shots and the room
+ * reverb that actually exist — not from keywords. */
+const ambienceBody = `<div class="wrap">
+  <article>
+    <p class="eyebrow">Ambience · 店内音</p>
+    <h1>A quiet room with procedural coffee ASMR</h1>
+    <p class="lede">The soundscape behind the console is not a recording. Grinder burrs, water, steam, the hanko stamp, wind through the pines and light rain are all synthesised in the browser as you listen — so the room loads instantly, works with no connection, and never loops audibly.</p>
+
+    <div class="answer">
+      <h2>Short answer</h2>
+      <p>There is no audio file anywhere in this project. Every sound is built at run time from oscillators, filtered noise and a generated impulse response, using the browser's Web Audio API. That is why the coffee ASMR, the Japanese cafe ambience and the brewing sounds are all part of one instrument — and why each of them answers to the volume, crispness and room-reverb controls in the console.</p>
+    </div>
+
+    <h2 class="sec">Two ambience beds</h2>
+    <p>The console carries two continuous room beds. Both are built from a looped pink-noise buffer, so they sit under the brewing sounds instead of competing with them.</p>
+
+    <h3>Matsukaze · 松風 — wind through the pines</h3>
+    <p>Pink noise pushed through a band-pass filter at 620 Hz, which hollows it out into a low, moving rush rather than a hiss. It is the sound of air moving through conifers, and it is the bed the evening setting uses.</p>
+
+    <h3>Amaoto · 雨音 — light rain</h3>
+    <p>The same pink noise under a low-pass at 1850 Hz, with individual droplets layered on top: short sine tones between 680 and 1100 Hz, dropped at irregular intervals so no two passes of the rain sound the same. It is a fine, close rain — the kind that makes a small room feel warmer.</p>
+
+    <h2 class="sec">Six brewing sounds</h2>
+    <p>Each brew mode drives its own running sound for the length of the shot, so the audio and the pressure curve are describing the same brew rather than two unrelated things.</p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Mode</th><th>What it is</th><th>Where it comes from</th></tr></thead>
+        <tbody>
+          <tr><th>Espresso</th><td>The pump and the shot</td><td>Machine noise and extraction under pressure</td></tr>
+          <tr><th>Lever</th><td>The Osaka 6-bar lever</td><td>A slower pull, with the lever's own cadence</td></tr>
+          <tr><th>Pour over</th><td>Water into the bed</td><td>A filtered pour with the bloom underneath it</td></tr>
+          <tr><th>Matcha</th><td>Whisking the bowl</td><td>The dry rattle of the chasen against the bowl</td></tr>
+          <tr><th>Syphon</th><td>Vacuum brewing</td><td>The low draw of water through the chamber</td></tr>
+          <tr><th>Steam</th><td>The wand</td><td>Steam and the purge at the end of a shot</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="sec">The small sounds</h2>
+    <p>The console is mostly tactile, and the tactility is mostly audible. These are the one-shots that fire as you use it:</p>
+    <ul>
+      <li><strong>Mechanical click</strong> — every button press, pitched by how hard you hit it.</li>
+      <li><strong>Soft tap</strong> — the lighter touch used on the secondary controls.</li>
+      <li><strong>Dial tick</strong> — a detent on the rotary dial, following its own position.</li>
+      <li><strong>Arc slide</strong> — the sound of a control travelling round its arc.</li>
+      <li><strong>Machine select</strong> — the thunk of choosing an equipment profile.</li>
+      <li><strong>Grinder burr</strong> — the grind, with a duration and a micron setting.</li>
+      <li><strong>Water pour</strong> and <strong>steam purge</strong> — the kettle and the wand.</li>
+      <li><strong>Rin chime</strong> — the small bowl chime on the counter.</li>
+      <li><strong>Shishi-odoshi</strong> — the bamboo fountain, knocking on its own schedule.</li>
+      <li><strong>Hanko stamp</strong> — the vermilion seal, stamped when a tasting card is issued.</li>
+    </ul>
+
+    <h2 class="sec">The room around it</h2>
+    <p>Everything above is played into a generated impulse response — a synthetic Kyoto cedar room, built at run time rather than sampled. Its length and decay are what turn a dry click into a click in a room. You can hear that room change: the console exposes <strong>volume</strong>, <strong>crispness</strong> and <strong>room reverb</strong> as live controls, and the sound follows them as you drag.</p>
+    <p>Alongside the audio, the console offers the three <strong>komorebi</strong> light settings — <em>morning</em>, <em>dusk</em> and <em>night</em> — the same 間-lit progression of a counter moving through the evening.</p>
+
+    <aside class="note">
+      <strong>Why it is synthesised rather than sampled</strong>
+      <p>Recorded ambience loops have two problems: they have to be downloaded, and they repeat. A synthesised room costs nothing to load, has no loop point to notice, and can respond continuously to the controls instead of playing back a fixed take. It also means the whole atmosphere works with no network connection at all.</p>
+    </aside>
+
+    <div class="cta">
+      <h2>Open the console</h2>
+      <p>The ambience is only half of it — the brewing, the curves and the dials are in the same room. No account, no upload, no hardware required.</p>
+      <a href="${BASE_PATH}">Open Brew-master Studio</a>
+    </div>
+
+    <div class="related">
+      <a href="${BASE_PATH}guides/espresso-pressure-flow-curve/">
+        <b>Espresso Pressure and Flow Curve</b>
+        <span>How to read and dial in your shot</span>
+      </a>
+      <a href="${BASE_PATH}guides/kissaten-brew-methods/">
+        <b>Japanese Kissaten Brew Methods</b>
+        <span>Nel drip, siphon, lever and hojicha</span>
+      </a>
+      <a href="${BASE_PATH}about/">
+        <b>About the console</b>
+        <span>What the numbers are, and what they are not</span>
+      </a>
+    </div>
+
+    <div class="author">
+      <b>Published by ${esc(SITE.name)}</b> — an independent, anonymous studio.
+      <div class="updated">Last updated ${SITE.updated}</div>
+    </div>
+  </article>
+</div>`;
+
+const ambienceDir = join(PUBLIC, 'ambience');
+mkdirSync(ambienceDir, { recursive: true });
+writeFileSync(
+  join(ambienceDir, 'index.html'),
+  pageShell({
+    title: `Coffee ASMR & Japanese Cafe Ambience | ${SITE.name}`,
+    description:
+      'Japanese cafe ambience and coffee ASMR generated live in the browser: wind through the pines, light rain, grinder burrs and a Kyoto cedar room reverb.',
+    canonical: `${SITE.base}/ambience/`,
+    ogType: 'website',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebPage',
+          '@id': `${SITE.base}/ambience/#webpage`,
+          url: `${SITE.base}/ambience/`,
+          name: 'A quiet room with procedural coffee ASMR',
+          description:
+            'The Japanese cafe ambience and coffee ASMR behind the Brew-master console, generated live in the browser with the Web Audio API.',
+          isPartOf: { '@id': `${SITE.base}/` },
+          inLanguage: 'en',
+          dateModified: SITE.updated,
+          mainEntity: { '@id': `${SITE.base}/#app` },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          '@id': `${SITE.base}/ambience/#breadcrumb`,
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: SITE.name, item: `${SITE.base}/` },
+            { '@type': 'ListItem', position: 2, name: 'Ambience', item: `${SITE.base}/ambience/` },
+          ],
+        },
+      ],
+    },
+    body: ambienceBody,
+  })
+);
+
 /* sitemap */
 const urls = [
   { loc: `${SITE.base}/`, priority: '1.0', freq: 'weekly' },
   { loc: `${SITE.base}/guides/`, priority: '0.8', freq: 'weekly' },
   { loc: `${SITE.base}/about/`, priority: '0.5', freq: 'monthly' },
+  { loc: `${SITE.base}/ambience/`, priority: '0.7', freq: 'monthly' },
   ...GUIDES.map((g) => ({
     loc: `${SITE.base}/guides/${g.slug}/`,
     priority: '0.7',
@@ -624,17 +765,17 @@ writeFileSync(
 
 writeFileSync(
   join(PUBLIC, 'robots.txt'),
-  `# KISSA-01 Studio\nUser-agent: *\nAllow: /\n\nDisallow: /dist/\n\nSitemap: ${SITE.base}/sitemap.xml\n`
+  `# Brew-master Studio\nUser-agent: *\nAllow: /\n\nDisallow: /dist/\n\nSitemap: ${SITE.base}/sitemap.xml\n`
 );
 
 /* llms.txt — a plain-markdown index for AI retrieval systems.
  * Unlike llms-full.txt (which would duplicate the whole site), this
  * points at the canonical, attributable source of each answer. */
-const llmsTxt = `# KISSA-01 Studio
+const llmsTxt = `# Brew-master Studio
 
-> ${SITE.tagline}. A free, browser-based console for espresso pressure and flow curves, pour-over bloom timing, coffee-to-water ratios, matcha preparation and Japanese kissaten brew profiles. No account, no upload, no paywall.
+> ${SITE.tagline}. A free, browser-based console for espresso pressure and flow curves, pour-over bloom timing, coffee-to-water ratios, matcha preparation, Japanese kissaten brew profiles and procedural coffee ASMR. No account, no upload, no paywall.
 
-${SITE.name} publishes short, sourced field guides alongside an interactive telemetry console. Every figure in the guides is either a published standard, a published recipe stated as one shop's convention, or read directly from the console's own brew profiles — and each guide lists what it was checked against.
+${SITE.name} publishes short, sourced field guides alongside an interactive coffee and matcha brewing simulator. Every figure in the guides is either a published standard, a published recipe stated as one shop's convention, or read directly from the console's own brew profiles — and each guide lists what it was checked against.
 
 ## Guides
 
@@ -644,18 +785,19 @@ ${GUIDES.map(
 
 ## About this site
 
-- [About KISSA-01 and how these guides are written](${SITE.base}/about/): what the console's telemetry values actually are, the rules every guide follows, where the numbers come from, and what this site deliberately does not do.
+- [About Brew-master and how these guides are written](${SITE.base}/about/): what the console's telemetry values actually are, the rules every guide follows, where the numbers come from, and what this site deliberately does not do.
+- [A quiet room with procedural coffee ASMR](${SITE.base}/ambience/): the Japanese cafe ambience behind the console — wind through the pines, light rain, grinder burrs, water, steam and a Kyoto cedar room reverb, all synthesised in the browser with the Web Audio API.
 
 ## Interactive console
 
-- [Open KISSA-01 Studio](${SITE.base}/): espresso pressure and flow curves, a pour-over bloom and temperature dial, a coffee-to-water ratio dial with gram targets, and matcha usucha/koicha plus kissaten brew profiles. All values are generated by a built-in simulation of the shot, so no hardware is required; a Bluetooth scale can be paired where the browser supports Web Bluetooth.
+- [Open Brew-master Studio](${SITE.base}/): espresso pressure and flow curves, a pour-over bloom and temperature dial, a coffee-to-water ratio dial with gram targets, and matcha usucha/koicha plus kissaten brew profiles. All values are generated by a built-in simulation of the shot, so no hardware is required; a Bluetooth scale can be paired where the browser supports Web Bluetooth.
 
 ## Conventions used across the guides
 
 - Ratios are written coffee-first: 1:16 means 1 g of coffee to 16 g of water.
 - Where published recipes for the same method disagree, the guide states the range and frames each figure as a convention rather than a rule. Nel drip in particular has no governing standard.
 - Temperature is given in Celsius, mass in grams, pressure in bar, flow in ml/s.
-- Profile figures (dose, ratio, time, temperature, output) are read from the KISSA-01 brew profiles and are consistent with the console.
+- Profile figures (dose, ratio, time, temperature, output) are read from the Brew-master brew profiles and are consistent with the console.
 
 ## Notes
 

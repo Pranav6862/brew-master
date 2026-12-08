@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "KISSA-01 喫茶零壱 — Japanese Coffee & Matcha Telemetry Lab",
-  "short_name": "KISSA-01",
-  "description": "Tactile Japanese coffee & matcha telemetry console with zero-latency ASMR sound engine.",
+  "name": "Brew-master 珈琲職人 — Japanese Coffee, Matcha & ASMR Brewing Simulator",
+  "short_name": "Brew-master",
+  "description": "A quiet Japanese coffee and matcha brewing simulator with espresso pressure and flow curves, ratio dials and a zero-latency procedural ASMR sound engine.",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",

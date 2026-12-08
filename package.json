@@ -1,5 +1,5 @@
 {
-  "name": "kissa-01",
+  "name": "brew-master",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -10,8 +10,11 @@
     "prebuild": "node scripts/build-seo.mjs",
     "seo": "node scripts/build-seo.mjs",
     "check:secrets": "node scripts/check-no-secrets.mjs",
+    "check:brand": "node scripts/check-brand.mjs",
     "test:ble": "node scripts/test-ble-parsers.mjs",
-    "verify": "node scripts/check-no-secrets.mjs && node scripts/test-ble-parsers.mjs && npx tsc --noEmit && npm run build && node scripts/preflight.mjs",
+    "test:prefs": "node scripts/test-prefs-migration.mjs",
+    "test:card": "node scripts/test-tasting-card.mjs",
+    "verify": "node scripts/check-no-secrets.mjs && node scripts/check-brand.mjs && node scripts/test-ble-parsers.mjs && node scripts/test-prefs-migration.mjs && node scripts/test-tasting-card.mjs && npx tsc --noEmit && npm run build && node scripts/preflight.mjs",
     "preflight": "node scripts/preflight.mjs"
   },
   "dependencies": {
