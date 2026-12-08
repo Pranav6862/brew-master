@@ -10,7 +10,8 @@
     "prebuild": "node scripts/build-seo.mjs",
     "seo": "node scripts/build-seo.mjs",
     "check:secrets": "node scripts/check-no-secrets.mjs",
-    "verify": "node scripts/check-no-secrets.mjs && npx tsc --noEmit && npm run build && node scripts/preflight.mjs",
+    "test:ble": "node scripts/test-ble-parsers.mjs",
+    "verify": "node scripts/check-no-secrets.mjs && node scripts/test-ble-parsers.mjs && npx tsc --noEmit && npm run build && node scripts/preflight.mjs",
     "preflight": "node scripts/preflight.mjs"
   },
   "dependencies": {

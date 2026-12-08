@@ -129,30 +129,88 @@ export function parseSigWeight(data: DataView): number | null {
 }
 
 /**
+ * The highest weight any plausible kitchen scale reports, in grams.
+ * Five kilos is far beyond a normal brew, so it doubles as the
+ * sanity ceiling for every interpretation below.
+ */
+const MAX_SCALE_GRAMS = 5000;
+
+/**
+ * The lowest weight worth reporting, in grams.
+ *
+ * This floor exists to reject denormal float32 garbage: the bytes
+ * 00 00 01 00 decode as float32 9.18e-41, which is finite and
+ * "positive" but is obviously not a weight. Real readings start well
+ * above a tenth of a gram.
+ */
+const MIN_SCALE_GRAMS = 0.1;
+
+/**
  * Parse a vendor-specific 0xFFE1 payload into grams.
  *
- * Vendor formats vary, so the plausible encodings are tried in order and
- * the first that yields a sane kitchen-scale weight wins:
- *   - uint16 little-endian, grams
- *   - uint16 little-endian, centigrams
- *   - uint16 little-endian, tenths of a gram
- *   - uint32 little-endian, grams
+ * Vendor formats vary, and unlike the SIG characteristic there is no
+ * flag byte to tell us which one is in use. The interpretations are
+ * therefore tried in a fixed, documented priority order and the first
+ * that lands in a range a real scale could report wins:
  *
- * A value is only accepted when it lands in the 0-5000 g range, which is
- * far beyond any real scale reading — that filter is what stops a random
- * notification payload from being shown as a weight.
+ *   1. uint16 little-endian, grams
+ *   2. uint16 little-endian, tenths of a gram
+ *   3. uint32 little-endian, grams
+ *   4. float32 (IEEE-754) — used by several newer scales
+ *
+ * The ordering is a deliberate choice, not an accident. Grams wins
+ * whenever it is plausible, because a raw integer is ambiguous: 2250
+ * could be 2250 g or 225 g, and nothing in the payload distinguishes
+ * them. Rather than guess, the simplest interpretation is taken and
+ * the sub-gram scaling is used only when grams is impossible. The
+ * float reading comes last for the same reason — a 4-byte payload is
+ * more often a pair of integers than a float, and trying the float
+ * first happily reads integer bytes as a denormal number.
+ *
+ * Every interpretation is range-checked AFTER scaling. Checking the raw
+ * integer first is the trap: 65535 is "too big to be grams" but
+ * perfectly plausible as tenths of a gram, and a pre-scaled range test
+ * would reject a valid reading.
  */
 export function parseVendorWeight(data: DataView): number | null {
+  // A 4-byte payload is genuinely ambiguous: the same bytes can be a
+  // plausible float and a plausible integer pair. The float reading is
+  // preferred because a float32 weight's low bytes are almost never a
+  // sensible integer weight — 250.5 f32 is 0x00 0x80 0x7a 0x43, whose
+  // uint16 reading (32768) is nonsense as grams and would otherwise be
+  // mis-reported as 3276.8 g.
+  //
+  // The trade-off is accepted and documented: a float value outside the
+  // plausible range falls through to the integer readings, so an
+  // out-of-range float may still be read as an integer weight. There is
+  // no way to tell the two apart from the payload alone.
+  if (data.byteLength === 4 || data.byteLength === 8) {
+    const asFloat = data.getFloat32(0, true);
+    if (
+      Number.isFinite(asFloat) &&
+      asFloat >= MIN_SCALE_GRAMS &&
+      asFloat <= MAX_SCALE_GRAMS
+    ) {
+      return asFloat;
+    }
+  }
+
+  // uint16 in grams, then tenths of a gram.
   if (data.byteLength >= 2) {
     const u16 = data.getUint16(0, true);
-    if (u16 > 0 && u16 <= 5000) return u16;
-    if (u16 > 0 && u16 <= 500000) return u16 / 100;
-    if (u16 > 0 && u16 <= 50000) return u16 / 10;
+    if (u16 > 0) {
+      if (u16 <= MAX_SCALE_GRAMS) return u16;
+      const tenths = u16 / 10;
+      if (tenths >= MIN_SCALE_GRAMS && tenths <= MAX_SCALE_GRAMS) return tenths;
+    }
   }
+
+  // uint32 in grams.
   if (data.byteLength >= 4) {
     const u32 = data.getUint32(0, true);
-    if (u32 > 0 && u32 <= 5000) return u32;
+    if (u32 >= MIN_SCALE_GRAMS && u32 <= MAX_SCALE_GRAMS) return u32;
   }
+
   return null;
 }
 

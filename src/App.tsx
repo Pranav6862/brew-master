@@ -384,6 +384,15 @@ export function App() {
     return () => window.clearInterval(id);
   }, []);
 
+  // Tear down the GATT link when the app unmounts, so a paired scale is
+  // not left with an open notification subscription.
+  useEffect(() => {
+    return () => {
+      bleConnectionRef.current?.disconnect();
+      bleConnectionRef.current = null;
+    };
+  }, []);
+
   const [notifOpen, setNotifOpen] = useState<boolean>(false);
   const [audioUnlocked, setAudioUnlocked] = useState<boolean>(false);
   const [shotLogs, setShotLogs] = useState<ShotLog[]>(initialPrefs.shotLogs ?? INITIAL_SHOT_LOGS);
@@ -662,8 +671,14 @@ export function App() {
       },
       onState: (next) => {
         if (next === 'off') {
+          // The device dropped the GATT link on its own. Clear the stale
+          // handle and the last reading so the UI cannot keep showing a
+          // weight from a scale that is no longer connected.
+          bleConnectionRef.current = null;
           setBleState('off');
+          setLiveScaleGrams(0);
           setLiveScaleSource('none');
+          showToast('秤切断 · Scale disconnected');
         }
       },
     });
@@ -1316,6 +1331,18 @@ export function App() {
                     </div>
                   </div>
                 </div>
+
+                {/* Data provenance — these numbers are generated, not measured,
+                    unless a Bluetooth scale is streaming. Saying so plainly
+                    costs one line and prevents the console from implying a
+                    hardware link it does not have. */}
+                <p className="mt-2.5 text-[10.5px] leading-relaxed text-[#8A877E]">
+                  {liveScaleSource === 'hardware'
+                    ? 'Scale weight is a live reading from your Bluetooth scale. Pressure, flow and temperature are simulated from the selected brew profile.'
+                    : liveScaleSource === 'hardware-pending'
+                    ? 'Paired with your Bluetooth scale — waiting for its first weight reading. Pressure, flow and temperature are simulated from the selected brew profile.'
+                    : 'Simulated telemetry: pressure, flow, temperature and yield are generated from the selected brew profile. Connect a Bluetooth scale for live weight readings.'}
+                </p>
 
                 {/* Lower 3-Column Core Console */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
