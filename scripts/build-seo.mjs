@@ -186,6 +186,7 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script
 <main>${body}</main>
 <footer class="site"><div class="wrap">
   <a href="${BASE_PATH}">KISSA-01 Studio</a><a href="${BASE_PATH}guides/">Field Guide</a>
+  <a href="${BASE_PATH}about/">About</a>
   <a href="${BASE_PATH}sitemap.xml">Sitemap</a>
   <a href="${BASE_PATH}llms.txt">llms.txt</a>
   <div style="margin-top:10px">© ${new Date().getFullYear()} ${esc(SITE.name)} · ${esc(SITE.jpName)}</div>
@@ -412,6 +413,7 @@ const indexBody = `<div class="wrap">
       <h2>How these guides are written</h2>
       <p>Every number here is one of three things, and each guide says which: a published standard (the SCA Golden Cup band, the Bluetooth SIG weight characteristic), a published recipe <em>stated as one shop's convention</em>, or a figure read directly from the KISSA-01 brew profiles. Where published recipes for the same method genuinely disagree — nel drip runs from roughly 1:4 to 1:15 by weight across the recipes we checked — the guide gives the range instead of picking a winner.</p>
       <p>Each guide ends with the list of sources it was checked against, and those sources are marked as schema.org citations. Claims we could not verify are left out rather than smoothed over.</p>
+      <p><a href="${BASE_PATH}about/">Read the full methodology</a>, including what the console's telemetry values are — and are not.</p>
     </div>
 
     <div class="index-list">
@@ -480,10 +482,127 @@ writeFileSync(
   })
 );
 
+/* about + methodology -------------------------------------------------
+ * A static page for the things a single-page app cannot express to a
+ * crawler or a retrieval system: who publishes this, what the numbers
+ * in the console actually are, how a guide is written, and what is
+ * deliberately absent. */
+const aboutBody = `<div class="wrap">
+  <article>
+    <p class="eyebrow">About · はじめに</p>
+    <h1>About KISSA-01 and how these guides are written</h1>
+    <p class="lede">What the console is, what its numbers are, and the rules the Field Guide follows.</p>
+
+    <div class="answer">
+      <h2>Short answer</h2>
+      <p>KISSA-01 Studio is an independent, anonymous workshop publishing free tools and field guides for Japanese coffee and matcha brewing. The console is a telemetry simulator: its pressure, flow, temperature and yield values are computed from a selected brew profile, not read from hardware. A Bluetooth scale can be paired where the browser supports Web Bluetooth, and the console then shows that scale's live weight readings and says so. The guides are written from published standards and published recipes, and every guide lists the sources it was checked against.</p>
+    </div>
+
+    <section><h2 class="sec">What the console actually does</h2>
+      <ul>
+        <li><strong>Espresso pressure and flow curves.</strong> Pressure in bar and flow in ml/s are plotted against time, using the curve points defined for each brew profile in the console.</li>
+        <li><strong>A timing dial.</strong> Total brew time, bloom duration, brew temperature and dose, on one dial.</li>
+        <li><strong>A ratio dial.</strong> Set a dose and a ratio and the water target in grams is shown alongside it. Target yield is dose × ratio.</li>
+        <li><strong>Brew profiles.</strong> Six kissaten and espresso profiles — Kyoto Var. 9-Bar, Kyoto Nel Drip, Uji Matcha Koicha, Osaka 6-Bar Lever, Kyoto Syphon Vacuum and Hojicha Microfoam — each with its own dose, ratio, time, temperature and curve.</li>
+        <li><strong>Procedural audio.</strong> Grinder, extraction and ambience sounds are synthesised in the browser with the Web Audio API. Nothing is streamed and no audio file is downloaded.</li>
+        <li><strong>A tasting card.</strong> A shareable PNG of the shot you just logged, rendered on a canvas in the browser.</li>
+      </ul>
+    </section>
+
+    <section><h2 class="sec">What the numbers are not</h2>
+      <p>This matters more than it might seem, because "telemetry" invites the opposite assumption.</p>
+      <ul>
+        <li><strong>Not sensor readings.</strong> Pressure, flow, temperature and yield are generated from the selected profile by a deterministic model. They are realistic, and they are simulated.</li>
+        <li><strong>Not an extraction measurement.</strong> The extraction yield and total dissolved solids shown are estimates derived from dose, ratio, time, temperature, grind and pressure. They are not measured from the beverage.</li>
+        <li><strong>Not a substitute for a shot.</strong> The console helps you understand a curve and hold a recipe constant. Only a real cup tells you how it tastes.</li>
+      </ul>
+      <p>The one exception is the scale. When a Bluetooth scale is paired and streaming, its weight is a genuine hardware reading, and the console distinguishes that case from the simulated one in the interface.</p>
+    </section>
+
+    <section><h2 class="sec">How a guide is written</h2>
+      <ol>
+        <li><strong>Every figure is one of three kinds, and the guide says which.</strong> A published standard, a published recipe treated as one shop's convention, or a value read from a KISSA-01 brew profile.</li>
+        <li><strong>Where recipes disagree, the guide gives the range.</strong> Nel drip has no governing standard: published recipes run from roughly 1:4 to 1:15 by weight and from about 2:40 to 4:30 in total time. A guide that picked one and called it <em>the</em> ratio would be wrong, so these guides state the spread and name the shops.</li>
+        <li><strong>Universal thresholds become comparisons.</strong> "Below 2 ml/s" depends on your brewer, dose and filter. The guides point at a change against your own last brew instead.</li>
+        <li><strong>Unverified claims are left out.</strong> A number nobody can source does not get published, even when it would round out a table.</li>
+        <li><strong>Sources are listed and cited.</strong> Each guide ends with the pages it was checked against, marked as schema.org citation nodes so the provenance travels with the page.</li>
+      </ol>
+    </section>
+
+    <section><h2 class="sec">Where the numbers come from</h2>
+      <p>The six brew profiles are defined in one place, in the console's own data file, and the guides quote those values directly. The published anchors are the Specialty Coffee Association's Golden Cup band of 55 g per litre of water within ±10 percent, the Bluetooth SIG's Weight Measurement characteristic, and the recipe pages named in each guide's source list. Nothing else is treated as a standard.</p>
+    </section>
+
+    <section><h2 class="sec">What this site does not do</h2>
+      <ul>
+        <li>No account, no login, no email capture, no analytics, no advertising and no trackers.</li>
+        <li>No uploaded data and no server-side processing. Everything runs in your browser.</li>
+        <li>No paywall on the guides or the console. The optional donation page is clearly marked as not yet live.</li>
+        <li>No rankings, traffic figures, award claims or user counts, because none are measured.</li>
+      </ul>
+    </section>
+
+    <section><h2 class="sec">Corrections</h2>
+      <p>Something wrong here is worth reporting. The repository is public and every claim in the guides can be traced to a source in its reference list, so a correction can be checked against the same pages rather than argued from memory.</p>
+    </section>
+
+    <div class="cta">
+      <h2>Read the guides</h2>
+      <p>Five short, sourced guides on espresso extraction, ratios, pour over, matcha and Japanese kissaten brewing.</p>
+      <a href="${BASE_PATH}guides/">Open the Field Guide</a>
+    </div>
+
+    <div class="author">
+      <b>Published by ${esc(SITE.name)}</b> — an independent, anonymous studio.
+      <div class="updated">Last updated ${SITE.updated}</div>
+    </div>
+  </article>
+</div>`;
+
+const aboutDir = join(PUBLIC, 'about');
+mkdirSync(aboutDir, { recursive: true });
+writeFileSync(
+  join(aboutDir, 'index.html'),
+  pageShell({
+    title: `About KISSA-01 — How the Console and Field Guides Work | ${SITE.name}`,
+    description:
+      'What KISSA-01 Studio is, what the console telemetry values actually are, how the Field Guide sources its figures, and what this site deliberately does not do.',
+    canonical: `${SITE.base}/about/`,
+    ogType: 'website',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'AboutPage',
+          '@id': `${SITE.base}/about/#webpage`,
+          url: `${SITE.base}/about/`,
+          name: 'About KISSA-01 and how these guides are written',
+          description:
+            'What KISSA-01 Studio is, what the console telemetry values are, how the Field Guide sources its figures, and what this site does not do.',
+          isPartOf: { '@id': `${SITE.base}/` },
+          inLanguage: 'en',
+          dateModified: SITE.updated,
+          mainEntity: { '@id': `${SITE.base}/#organization` },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          '@id': `${SITE.base}/about/#breadcrumb`,
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'KISSA-01 Studio', item: `${SITE.base}/` },
+            { '@type': 'ListItem', position: 2, name: 'About', item: `${SITE.base}/about/` },
+          ],
+        },
+      ],
+    },
+    body: aboutBody,
+  })
+);
+
 /* sitemap */
 const urls = [
   { loc: `${SITE.base}/`, priority: '1.0', freq: 'weekly' },
   { loc: `${SITE.base}/guides/`, priority: '0.8', freq: 'weekly' },
+  { loc: `${SITE.base}/about/`, priority: '0.5', freq: 'monthly' },
   ...GUIDES.map((g) => ({
     loc: `${SITE.base}/guides/${g.slug}/`,
     priority: '0.7',
@@ -522,6 +641,10 @@ ${SITE.name} publishes short, sourced field guides alongside an interactive tele
 ${GUIDES.map(
   (g) => `- [${g.title}](${SITE.base}/guides/${g.slug}/): ${g.description}`
 ).join('\n')}
+
+## About this site
+
+- [About KISSA-01 and how these guides are written](${SITE.base}/about/): what the console's telemetry values actually are, the rules every guide follows, where the numbers come from, and what this site deliberately does not do.
 
 ## Interactive console
 

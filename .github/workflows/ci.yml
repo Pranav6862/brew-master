@@ -54,7 +54,9 @@ jobs:
             const fs=require('fs');
             const s=fs.readFileSync('dist/sitemap.xml','utf8');
             const n=(s.match(/<loc>/g)||[]).length;
-            if(n!==7) { console.error('sitemap: expected 7 urls, got '+n); process.exit(1); }
+            if(n!==8) { console.error('sitemap: expected 8 urls, got '+n); process.exit(1); }
+            if(!fs.existsSync('dist/about/index.html')) { console.error('about page missing'); process.exit(1); }
+            if(!fs.existsSync('dist/llms.txt')) { console.error('llms.txt missing'); process.exit(1); }
             for (const f of fs.readdirSync('dist/guides')) {
               if(!fs.statSync('dist/guides/'+f).isDirectory()) continue;
               const h=fs.readFileSync('dist/guides/'+f+'/index.html','utf8');
@@ -67,5 +69,5 @@ jobs:
               if(!citations) { console.error('guide '+f+' has no schema.org citations'); process.exit(1); }
               if(!h.includes('Sources and references')) { console.error('guide '+f+' has no visible source list'); process.exit(1); }
             }
-            console.log('sitemap 7 urls + guide JSON-LD parses + every guide carries citations OK');
+            console.log('sitemap 8 urls + about page + llms.txt + guide JSON-LD parses + every guide carries citations OK');
           "

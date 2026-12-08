@@ -142,8 +142,9 @@ for (const loc of locs) {
     break;
   }
 }
-if (locs.length !== 7) {
-  warn(`sitemap has ${locs.length} URLs (expected 7: / + 5 guides + /guides/)`);
+// / + /about/ + /guides/ + 5 guides
+if (locs.length !== 8) {
+  warn(`sitemap has ${locs.length} URLs (expected 8: / + /about/ + /guides/ + 5 guides)`);
 }
 
 const robots = read('robots.txt') || '';
@@ -181,6 +182,28 @@ if (!fs.existsSync(guidesDir)) {
     const c = (html.match(/<link rel="canonical" href="([^"]+)"/) || [])[1];
     if (!c || !c.startsWith(expectedPublicBase)) {
       err(`guides/${slug} canonical is "${c}" but the public base is "${expectedPublicBase}"`);
+    }
+  }
+}
+
+/* ------------------------------------------------------------- about page */
+const aboutHtml = read('about/index.html') || '';
+if (!aboutHtml) {
+  err('dist/about/index.html is missing');
+} else {
+  const c = (aboutHtml.match(/<link rel="canonical" href="([^"]+)"/) || [])[1];
+  if (c !== `${expectedPublicBase}about/`) {
+    err(`about canonical is "${c}" but should be "${expectedPublicBase}about/"`);
+  }
+  const blocks = [...aboutHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  if (!blocks.length) {
+    err('dist/about/index.html has no JSON-LD');
+  }
+  for (const [, json] of blocks) {
+    try {
+      JSON.parse(json);
+    } catch (e) {
+      err(`dist/about/index.html has invalid JSON-LD: ${e.message}`);
     }
   }
 }

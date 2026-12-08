@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About KISSA-01 — How the Console and Field Guides Work | KISSA-01 Studio</title>
+<meta name="description" content="What KISSA-01 Studio is, what the console telemetry values actually are, how the Field Guide sources its figures, and what this site deliberately does not do.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://pranav6862.github.io/kissa-01/about/">
+<link rel="icon" type="image/svg+xml" href="/kissa-01/favicon.svg">
+<link rel="manifest" href="/kissa-01/manifest.webmanifest">
+<link rel="sitemap" type="application/xml" href="/kissa-01/sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KISSA-01 Studio">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="About KISSA-01 — How the Console and Field Guides Work | KISSA-01 Studio">
+<meta property="og:description" content="What KISSA-01 Studio is, what the console telemetry values actually are, how the Field Guide sources its figures, and what this site deliberately does not do.">
+<meta property="og:url" content="https://pranav6862.github.io/kissa-01/about/">
+<meta property="og:image" content="https://pranav6862.github.io/kissa-01/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="About KISSA-01 — How the Console and Field Guides Work | KISSA-01 Studio">
+<meta name="twitter:description" content="What KISSA-01 Studio is, what the console telemetry values actually are, how the Field Guide sources its figures, and what this site deliberately does not do.">
+<meta name="twitter:image" content="https://pranav6862.github.io/kissa-01/og-card.png">
+<meta name="theme-color" content="#8BA99B">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"AboutPage","@id":"https://pranav6862.github.io/kissa-01/about/#webpage","url":"https://pranav6862.github.io/kissa-01/about/","name":"About KISSA-01 and how these guides are written","description":"What KISSA-01 Studio is, what the console telemetry values are, how the Field Guide sources its figures, and what this site does not do.","isPartOf":{"@id":"https://pranav6862.github.io/kissa-01/"},"inLanguage":"en","dateModified":"2026-12-08","mainEntity":{"@id":"https://pranav6862.github.io/kissa-01/#organization"}},{"@type":"BreadcrumbList","@id":"https://pranav6862.github.io/kissa-01/about/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"KISSA-01 Studio","item":"https://pranav6862.github.io/kissa-01/"},{"@type":"ListItem","position":2,"name":"About","item":"https://pranav6862.github.io/kissa-01/about/"}]}]}</script>
+<style>
+:root{--verm:#C2503C;--ink:#1F2220;--cream:#FBFAF7;--sage:#8BA99B;--line:#E4E1D8;--muted:#6E6B63}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);
+ font-family:Inter,"Noto Sans JP",-apple-system,"Segoe UI",system-ui,sans-serif;
+ -webkit-font-smoothing:antialiased;line-height:1.72}
+.wrap{max-width:760px;margin:0 auto;padding:0 24px}
+header.top{border-bottom:1px solid var(--line);background:linear-gradient(180deg,#F6F4EE,var(--cream))}
+header.top .wrap{padding:26px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:inherit}
+.brand svg{width:34px;height:34px;flex:none}
+.brand b{font-size:15px;letter-spacing:.08em;font-weight:700;display:block}
+.brand span{font-size:10.5px;letter-spacing:.16em;color:var(--verm);text-transform:uppercase}
+nav.guide{font-size:12.5px;color:var(--muted)}
+nav.guide a{color:var(--muted);text-decoration:none;margin-left:16px;border-bottom:1px solid transparent}
+nav.guide a:hover{color:var(--verm);border-color:var(--verm)}
+.eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--verm);font-weight:600;margin:0 0 10px}
+h1{font-size:clamp(28px,4.4vw,40px);line-height:1.18;letter-spacing:-.012em;margin:0 0 12px;font-weight:700}
+.lede{font-size:17px;line-height:1.68;color:#4C524E;margin:0 0 8px}
+.answer{background:#fff;border:1px solid var(--line);border-left:3px solid var(--verm);
+ border-radius:14px;padding:22px 24px;margin:28px 0 34px}
+.answer h2{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--verm);margin:0 0 10px}
+.answer p{margin:0;font-size:15.5px;line-height:1.72}
+h2.sec{font-size:23px;letter-spacing:-.008em;margin:44px 0 14px;padding-top:22px;border-top:1px solid var(--line)}
+h3{font-size:17px;margin:26px 0 8px}
+p{margin:0 0 16px}
+a{color:var(--verm)}
+.tw{overflow-x:auto;margin:0 0 22px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px;background:#fff;border-radius:12px;overflow:hidden}
+th,td{padding:10px 13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{background:#F2F1EB;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:#5A5F5B;font-weight:700}
+tbody th{font-weight:600;color:var(--ink)}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:none}
+aside.note{background:#F4F6F3;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 22px}
+aside.note strong{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--sage);margin-bottom:5px}
+aside.note p{margin:0;font-size:14.5px}
+ul,ol{margin:0 0 18px;padding-left:22px}
+li{margin-bottom:8px}
+.cta{background:linear-gradient(135deg,#1F2220,#2C4237);color:#F4F2EC;border-radius:18px;
+ padding:26px 28px;margin:40px 0 0}
+.cta h2{font-size:19px;margin:0 0 8px;border:0;padding:0;color:#F4F2EC}
+.cta p{margin:0 0 16px;font-size:14.5px;color:rgba(244,242,236,.82)}
+.cta a{display:inline-block;background:var(--verm);color:#fff;text-decoration:none;
+ padding:11px 22px;border-radius:999px;font-size:13.5px;font-weight:600}
+.faq h2{font-size:21px}
+details{border-bottom:1px solid var(--line);padding:16px 0}
+summary{cursor:pointer;font-weight:600;font-size:15.5px;list-style:none;display:flex;gap:10px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"＋";color:var(--verm);font-weight:700;flex:none}
+details[open] summary::before{content:"－"}
+details p{margin:10px 0 0 26px;font-size:15px;color:#4C524E}
+.related{display:grid;gap:14px;margin:32px 0 0}
+.related a{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;
+ padding:16px 18px;text-decoration:none;color:inherit}
+.related a:hover{border-color:var(--verm)}
+.related b{display:block;font-size:15px;margin-bottom:3px;color:var(--ink)}
+.related span{font-size:12.5px;color:var(--muted)}
+.author{margin:40px 0 0;padding-top:22px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+.author b{color:var(--ink)}
+.updated{font-size:12px;color:#8A877E;margin-top:6px}
+.sources{margin:38px 0 0;padding-top:22px;border-top:1px solid var(--line)}
+.sources-intro{font-size:14.5px;color:#4C524E;margin:0 0 16px}
+.sources-list{margin:0;padding:0;list-style:none;counter-reset:src}
+.sources-list li{counter-increment:src;position:relative;padding:14px 16px 14px 44px;background:#fff;
+ border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+.sources-list li::before{content:counter(src);position:absolute;left:14px;top:13px;width:20px;height:20px;
+ border-radius:50%;background:#F2F1EB;color:var(--verm);font-size:11.5px;font-weight:700;
+ display:flex;align-items:center;justify-content:center}
+.sources-list a{font-weight:600;font-size:14.5px;text-decoration:none;border-bottom:1px solid rgba(194,80,60,.35)}
+.sources-list a:hover{border-bottom-color:var(--verm)}
+.sources-list .kind{display:inline-block;margin-left:8px;font-size:10px;letter-spacing:.1em;
+ text-transform:uppercase;color:var(--sage);background:#F4F6F3;border:1px solid var(--line);
+ border-radius:999px;padding:2px 8px;vertical-align:2px}
+.sources-list p{margin:6px 0 0;font-size:13.5px;color:var(--muted)}
+.sources-note{margin:14px 0 0;font-size:13px;color:#8A877E}
+footer.site{margin-top:56px;border-top:1px solid var(--line);padding:28px 0 60px;font-size:13px;color:var(--muted)}
+footer.site a{color:var(--muted);text-decoration:none;margin-right:18px}
+footer.site a:hover{color:var(--verm)}
+.index-list{display:grid;gap:14px;margin:26px 0 0}
+.index-list a{display:block;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;text-decoration:none;color:inherit}
+.index-list a:hover{border-color:var(--verm);transform:translateY(-1px)}
+.index-list h2{font-size:18px;margin:0 0 4px;padding:0;border:0}
+.index-list .jp{font-size:12px;color:var(--verm);letter-spacing:.08em;margin:0 0 8px}
+.index-list p{font-size:14px;color:var(--muted);margin:0}
+.index-list .src{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--sage);margin-top:8px}
+@media (max-width:600px){.wrap{padding:0 18px}h2.sec{font-size:20px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/kissa-01/"><img src="/kissa-01/favicon.svg" width="34" height="34" alt="" style="width:34px;height:34px;flex:none;display:block"><span><b>KISSA-01</b><span>喫茶零壱 · Field Guide</span></span></a>
+  <nav class="guide"><a href="/kissa-01/">App</a><a href="/kissa-01/guides/">All guides</a></nav>
+</div></header>
+<main><div class="wrap">
+  <article>
+    <p class="eyebrow">About · はじめに</p>
+    <h1>About KISSA-01 and how these guides are written</h1>
+    <p class="lede">What the console is, what its numbers are, and the rules the Field Guide follows.</p>
+
+    <div class="answer">
+      <h2>Short answer</h2>
+      <p>KISSA-01 Studio is an independent, anonymous workshop publishing free tools and field guides for Japanese coffee and matcha brewing. The console is a telemetry simulator: its pressure, flow, temperature and yield values are computed from a selected brew profile, not read from hardware. A Bluetooth scale can be paired where the browser supports Web Bluetooth, and the console then shows that scale's live weight readings and says so. The guides are written from published standards and published recipes, and every guide lists the sources it was checked against.</p>
+    </div>
+
+    <section><h2 class="sec">What the console actually does</h2>
+      <ul>
+        <li><strong>Espresso pressure and flow curves.</strong> Pressure in bar and flow in ml/s are plotted against time, using the curve points defined for each brew profile in the console.</li>
+        <li><strong>A timing dial.</strong> Total brew time, bloom duration, brew temperature and dose, on one dial.</li>
+        <li><strong>A ratio dial.</strong> Set a dose and a ratio and the water target in grams is shown alongside it. Target yield is dose × ratio.</li>
+        <li><strong>Brew profiles.</strong> Six kissaten and espresso profiles — Kyoto Var. 9-Bar, Kyoto Nel Drip, Uji Matcha Koicha, Osaka 6-Bar Lever, Kyoto Syphon Vacuum and Hojicha Microfoam — each with its own dose, ratio, time, temperature and curve.</li>
+        <li><strong>Procedural audio.</strong> Grinder, extraction and ambience sounds are synthesised in the browser with the Web Audio API. Nothing is streamed and no audio file is downloaded.</li>
+        <li><strong>A tasting card.</strong> A shareable PNG of the shot you just logged, rendered on a canvas in the browser.</li>
+      </ul>
+    </section>
+
+    <section><h2 class="sec">What the numbers are not</h2>
+      <p>This matters more than it might seem, because "telemetry" invites the opposite assumption.</p>
+      <ul>
+        <li><strong>Not sensor readings.</strong> Pressure, flow, temperature and yield are generated from the selected profile by a deterministic model. They are realistic, and they are simulated.</li>
+        <li><strong>Not an extraction measurement.</strong> The extraction yield and total dissolved solids shown are estimates derived from dose, ratio, time, temperature, grind and pressure. They are not measured from the beverage.</li>
+        <li><strong>Not a substitute for a shot.</strong> The console helps you understand a curve and hold a recipe constant. Only a real cup tells you how it tastes.</li>
+      </ul>
+      <p>The one exception is the scale. When a Bluetooth scale is paired and streaming, its weight is a genuine hardware reading, and the console distinguishes that case from the simulated one in the interface.</p>
+    </section>
+
+    <section><h2 class="sec">How a guide is written</h2>
+      <ol>
+        <li><strong>Every figure is one of three kinds, and the guide says which.</strong> A published standard, a published recipe treated as one shop's convention, or a value read from a KISSA-01 brew profile.</li>
+        <li><strong>Where recipes disagree, the guide gives the range.</strong> Nel drip has no governing standard: published recipes run from roughly 1:4 to 1:15 by weight and from about 2:40 to 4:30 in total time. A guide that picked one and called it <em>the</em> ratio would be wrong, so these guides state the spread and name the shops.</li>
+        <li><strong>Universal thresholds become comparisons.</strong> "Below 2 ml/s" depends on your brewer, dose and filter. The guides point at a change against your own last brew instead.</li>
+        <li><strong>Unverified claims are left out.</strong> A number nobody can source does not get published, even when it would round out a table.</li>
+        <li><strong>Sources are listed and cited.</strong> Each guide ends with the pages it was checked against, marked as schema.org citation nodes so the provenance travels with the page.</li>
+      </ol>
+    </section>
+
+    <section><h2 class="sec">Where the numbers come from</h2>
+      <p>The six brew profiles are defined in one place, in the console's own data file, and the guides quote those values directly. The published anchors are the Specialty Coffee Association's Golden Cup band of 55 g per litre of water within ±10 percent, the Bluetooth SIG's Weight Measurement characteristic, and the recipe pages named in each guide's source list. Nothing else is treated as a standard.</p>
+    </section>
+
+    <section><h2 class="sec">What this site does not do</h2>
+      <ul>
+        <li>No account, no login, no email capture, no analytics, no advertising and no trackers.</li>
+        <li>No uploaded data and no server-side processing. Everything runs in your browser.</li>
+        <li>No paywall on the guides or the console. The optional donation page is clearly marked as not yet live.</li>
+        <li>No rankings, traffic figures, award claims or user counts, because none are measured.</li>
+      </ul>
+    </section>
+
+    <section><h2 class="sec">Corrections</h2>
+      <p>Something wrong here is worth reporting. The repository is public and every claim in the guides can be traced to a source in its reference list, so a correction can be checked against the same pages rather than argued from memory.</p>
+    </section>
+
+    <div class="cta">
+      <h2>Read the guides</h2>
+      <p>Five short, sourced guides on espresso extraction, ratios, pour over, matcha and Japanese kissaten brewing.</p>
+      <a href="/kissa-01/guides/">Open the Field Guide</a>
+    </div>
+
+    <div class="author">
+      <b>Published by KISSA-01 Studio</b> — an independent, anonymous studio.
+      <div class="updated">Last updated 2026-12-08</div>
+    </div>
+  </article>
+</div></main>
+<footer class="site"><div class="wrap">
+  <a href="/kissa-01/">KISSA-01 Studio</a><a href="/kissa-01/guides/">Field Guide</a>
+  <a href="/kissa-01/about/">About</a>
+  <a href="/kissa-01/sitemap.xml">Sitemap</a>
+  <a href="/kissa-01/llms.txt">llms.txt</a>
+  <div style="margin-top:10px">© 2026 KISSA-01 Studio · 喫茶零壱</div>
+</div></footer>
+</body>
+</html>

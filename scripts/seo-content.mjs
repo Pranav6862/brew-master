@@ -12,7 +12,7 @@
  * uncitable filler — both for readers and for AI retrieval systems.
  */
 
-import { SITE_ORIGIN, PUBLIC_BASE_NO_SLASH } from './site-config.mjs';
+import { SITE_ORIGIN, PUBLIC_BASE_NO_SLASH, CONTENT_UPDATED } from './site-config.mjs';
 
 export const SITE = {
   name: 'KISSA-01 Studio',
@@ -22,7 +22,8 @@ export const SITE = {
   /** Scheme + host + public base path — the prefix every absolute URL shares. */
   base: PUBLIC_BASE_NO_SLASH,
   tagline: 'Japanese Coffee & Matcha Telemetry Lab',
-  updated: '2026-11-28',
+  /** The date the content was last changed — drives <lastmod> and dateModified. */
+  updated: CONTENT_UPDATED,
   publisher: 'KISSA-01 Studio',
 };
 

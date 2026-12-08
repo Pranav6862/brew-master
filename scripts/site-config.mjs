@@ -43,6 +43,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 
 function readDotEnv() {
   const file = path.resolve(process.cwd(), '.env');
@@ -128,3 +129,53 @@ export const PUBLIC_BASE_NO_SLASH = PUBLIC_BASE.replace(/\/+$/, '');
  *   publicUrl('guides/x/') -> '/kissa-01/guides/x/'
  */
 export const publicUrl = (relPath = '') => `${BASE_PATH}${String(relPath).replace(/^\/+/, '')}`;
+
+/**
+ * The date the content was last changed, as YYYY-MM-DD.
+ *
+ * This feeds <lastmod> in sitemap.xml and dateModified in the structured
+ * data, both of which search engines use as a freshness signal. A
+ * hand-maintained constant goes stale silently — the guides were being
+ * revised while the sitemap still claimed the original publication
+ * date — so the date is derived from the commit instead.
+ *
+ * Resolution order:
+ *   1. the date of the HEAD commit, when git history is available
+ *   2. the newest modification time of the content source files
+ *   3. a constant fallback
+ */
+export const CONTENT_UPDATED = (() => {
+  const FALLBACK = '2026-12-08';
+
+  // 1) Git. In CI the checkout has history, so this is the date the
+  // content was last committed — accurate for both `lastmod` and
+  // `dateModified`.
+  try {
+    const out = execFileSync('git', ['log', '-1', '--format=%cs'], {
+      cwd: path.resolve(import.meta.dirname, '..'),
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      timeout: 5000,
+    }).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(out)) return out;
+  } catch {
+    // No git, or not a repository — fall through.
+  }
+
+  // 2) Newest source file mtime.
+  try {
+    const sources = [
+      path.resolve(import.meta.dirname, 'seo-content.mjs'),
+      path.resolve(import.meta.dirname, '..', 'src', 'data', 'kissaData.ts'),
+    ];
+    let newest = 0;
+    for (const file of sources) {
+      if (fs.existsSync(file)) newest = Math.max(newest, fs.statSync(file).mtimeMs);
+    }
+    if (newest) return new Date(newest).toISOString().slice(0, 10);
+  } catch {
+    // Fall through.
+  }
+
+  return FALLBACK;
+})();

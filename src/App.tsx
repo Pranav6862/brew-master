@@ -1743,6 +1743,14 @@ export function App() {
                   <span>{g.en}</span>
                 </a>
               ))}
+              <a
+                href={`${import.meta.env.BASE_URL}about/`}
+                className="underline-offset-2 transition-colors hover:text-[#C2503C] hover:underline"
+              >
+                <span className="text-[#8A877E]">案内</span>
+                <span className="mx-1.5 text-[#C2BFB6]">/</span>
+                <span>About &amp; method</span>
+              </a>
             </nav>
           </main>
         </div>
