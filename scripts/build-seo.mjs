@@ -288,7 +288,11 @@ function guideJsonLd(g) {
       breadcrumb: { '@id': `${url}#breadcrumb` },
       datePublished: g.datePublished || SITE.updated,
       dateModified: g.dateModified || SITE.updated,
-      inLanguage: ['en', 'ja'],
+      // The article body is English. The Japanese title is carried by
+      // alternativeHeadline, which signals it without claiming the
+      // article itself is available in Japanese — there is no ja
+      // translation and no hreflang="ja" alternate.
+      inLanguage: 'en',
       publisher: { '@id': `${SITE.base}/#organization` },
       mainEntity: { '@id': `${url}#article` },
     },
@@ -300,7 +304,11 @@ function guideJsonLd(g) {
       description: g.description,
       datePublished: g.datePublished || SITE.updated,
       dateModified: g.dateModified || SITE.updated,
-      inLanguage: ['en', 'ja'],
+      // The article body is English. The Japanese title is carried by
+      // alternativeHeadline, which signals it without claiming the
+      // article itself is available in Japanese — there is no ja
+      // translation and no hreflang="ja" alternate.
+      inLanguage: 'en',
       keywords: g.keywords.join(', '),
       author: { '@id': `${SITE.base}/#organization` },
       publisher: { '@id': `${SITE.base}/#organization` },
@@ -439,20 +447,34 @@ writeFileSync(
     ogType: 'website',
     jsonLd: {
       '@context': 'https://schema.org',
-      '@type': 'CollectionPage',
-      '@id': `${SITE.base}/guides/#webpage`,
-      url: `${SITE.base}/guides/`,
-      name: 'Coffee & Matcha Field Guide',
-      description:
-        'Standards-referenced guides to espresso extraction, pour over, matcha and kissaten brewing from KISSA-01 Studio.',
-      isPartOf: { '@id': `${SITE.base}/` },
-      dateModified: SITE.updated,
-      hasPart: GUIDES.map((g) => ({
-        '@type': 'Article',
-        '@id': `${SITE.base}/guides/${g.slug}/#article`,
-        headline: g.title,
-        url: `${SITE.base}/guides/${g.slug}/`,
-      })),
+      '@graph': [
+        {
+          '@type': 'CollectionPage',
+          '@id': `${SITE.base}/guides/#webpage`,
+          url: `${SITE.base}/guides/`,
+          name: 'Coffee & Matcha Field Guide',
+          description:
+            'Standards-referenced guides to espresso extraction, pour over, matcha and kissaten brewing from KISSA-01 Studio.',
+          isPartOf: { '@id': `${SITE.base}/` },
+          inLanguage: 'en',
+          dateModified: SITE.updated,
+          breadcrumb: { '@id': `${SITE.base}/guides/#breadcrumb` },
+          hasPart: GUIDES.map((g) => ({
+            '@type': 'Article',
+            '@id': `${SITE.base}/guides/${g.slug}/#article`,
+            headline: g.title,
+            url: `${SITE.base}/guides/${g.slug}/`,
+          })),
+        },
+        {
+          '@type': 'BreadcrumbList',
+          '@id': `${SITE.base}/guides/#breadcrumb`,
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'KISSA-01 Studio', item: `${SITE.base}/` },
+            { '@type': 'ListItem', position: 2, name: 'Field Guide', item: `${SITE.base}/guides/` },
+          ],
+        },
+      ],
     },
     body: indexBody,
   })
