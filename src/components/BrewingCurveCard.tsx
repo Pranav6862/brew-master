@@ -41,7 +41,7 @@ function buildSmoothPath(coords: { x: number; y: number }[]): string {
   return d;
 }
 
-export const BrewingCurveCard: React.FC<BrewingCurveCardProps> = ({
+export const BrewingCurveCard = React.memo<BrewingCurveCardProps>(({
   profiles,
   activeProfile,
   customPoints,
@@ -530,4 +530,5 @@ export const BrewingCurveCard: React.FC<BrewingCurveCardProps> = ({
       </div>
     </div>
   );
-};
+});
+BrewingCurveCard.displayName = 'BrewingCurveCard';

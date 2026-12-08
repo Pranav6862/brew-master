@@ -194,42 +194,61 @@ interface DotMatrixProps {
   className?: string;
 }
 
-export const DotMatrix: React.FC<DotMatrixProps> = ({
-  value,
-  dotSize = 2.6,
-  gap = 1.15,
-  charGap = 4.2,
-  color = '#242725',
-  glow = false,
-  className = '',
-}) => {
-  const step = dotSize + gap;
-  const rows = 7;
-  const height = rows * step - gap;
+/**
+ * Every readout on this console is a dot-matrix display, and each one is a
+ * separate <svg> holding one <circle> per lit dot — the overview alone
+ * carries ~560 of them.
+ *
+ * React re-renders this component whenever ANY state in the app changes
+ * (the header clock, the komorebi theme, a tab switch, the 60fps brew
+ * loop). Re-deriving the circle list and reconciling ~100 DOM nodes for a
+ * readout whose text has not changed is the single biggest source of
+ * click lag, so the component is memoised and the geometry is cached.
+ *
+ * `React.memo` compares props shallowly, and every prop here is a
+ * primitive, so an unchanged readout is skipped entirely.
+ */
+export const DotMatrix: React.FC<DotMatrixProps> = React.memo(
+  ({
+    value,
+    dotSize = 2.6,
+    gap = 1.15,
+    charGap = 4.2,
+    color = '#242725',
+    glow = false,
+    className = '',
+  }) => {
+    const step = dotSize + gap;
+    const rows = 7;
+    const height = rows * step - gap;
 
-  let cursorX = 0;
-  const circles: { cx: number; cy: number; key: string }[] = [];
+    const geometry = React.useMemo(() => {
+      const out: { cx: number; cy: number; key: string }[] = [];
+      let cursorX = 0;
 
-  for (let idx = 0; idx < value.length; idx++) {
-    const ch = value[idx];
-    const glyph = GLYPHS[ch] ?? GLYPHS[' '];
-    const cols = glyph[0].length;
+      for (let idx = 0; idx < value.length; idx++) {
+        const ch = value[idx];
+        const glyph = GLYPHS[ch] ?? GLYPHS[' '];
+        const cols = glyph[0].length;
 
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        if (glyph[r][c] === '1') {
-          circles.push({
-            cx: cursorX + c * step + dotSize / 2,
-            cy: r * step + dotSize / 2,
-            key: `${idx}-${r}-${c}`,
-          });
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (glyph[r][c] === '1') {
+              out.push({
+                cx: cursorX + c * step + dotSize / 2,
+                cy: r * step + dotSize / 2,
+                key: `${idx}-${r}-${c}`,
+              });
+            }
+          }
         }
+        cursorX += cols * step - gap + charGap;
       }
-    }
-    cursorX += cols * step - gap + charGap;
-  }
 
-  const totalWidth = Math.max(1, cursorX - charGap);
+      return { circles: out, totalWidth: Math.max(1, cursorX - charGap) };
+    }, [value, dotSize, gap, charGap]);
+
+    const { circles, totalWidth } = geometry;
 
   return (
     <svg
@@ -253,5 +272,8 @@ export const DotMatrix: React.FC<DotMatrixProps> = ({
         />
       ))}
     </svg>
-  );
-};
+    );
+  },
+);
+
+DotMatrix.displayName = 'DotMatrix';

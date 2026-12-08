@@ -20,7 +20,7 @@ interface KissaTastingCardProps {
   onClose: () => void;
 }
 
-export const KissaTastingCard: React.FC<KissaTastingCardProps> = ({
+export const KissaTastingCard = React.memo<KissaTastingCardProps>(({
   shot,
   profile,
   bean,
@@ -319,4 +319,5 @@ export const KissaTastingCard: React.FC<KissaTastingCardProps> = ({
       </div>
     </div>
   );
-};
+});
+KissaTastingCard.displayName = 'KissaTastingCard';

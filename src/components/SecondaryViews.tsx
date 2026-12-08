@@ -66,7 +66,7 @@ interface BeansViewProps {
   onSelectBean: (bean: BeanItem) => void;
 }
 
-export const BeansView: React.FC<BeansViewProps> = ({ beans, activeBeanId, onSelectBean }) => {
+export const BeansView = React.memo<BeansViewProps>(({ beans, activeBeanId, onSelectBean }) => {
   return (
     <div className="space-y-4 animate-fadeIn">
       <div className="flex items-center justify-between">
@@ -146,7 +146,8 @@ export const BeansView: React.FC<BeansViewProps> = ({ beans, activeBeanId, onSel
       </div>
     </div>
   );
-};
+});
+BeansView.displayName = 'BeansView';
 
 interface ProfilesViewProps {
   profiles: BrewProfile[];
@@ -154,7 +155,7 @@ interface ProfilesViewProps {
   onSelectAndBrew: (profileId: string) => void;
 }
 
-export const ProfilesView: React.FC<ProfilesViewProps> = ({
+export const ProfilesView = React.memo<ProfilesViewProps>(({
   profiles,
   activeProfileId,
   onSelectAndBrew,
@@ -280,7 +281,8 @@ export const ProfilesView: React.FC<ProfilesViewProps> = ({
       </div>
     </div>
   );
-};
+});
+ProfilesView.displayName = 'ProfilesView';
 
 interface AnalyticsViewProps {
   logs: ShotLog[];
@@ -288,7 +290,7 @@ interface AnalyticsViewProps {
   onInspectShot: (shot: ShotLog) => void;
 }
 
-export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
+export const AnalyticsView = React.memo<AnalyticsViewProps>(({
   logs,
   onReturnOverview,
   onInspectShot,
@@ -382,7 +384,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       </div>
     </div>
   );
-};
+});
+AnalyticsView.displayName = 'AnalyticsView';
 
 interface SettingsViewProps {
   muted: boolean;
@@ -404,7 +407,7 @@ interface SettingsViewProps {
   onInstallPwa?: () => void;
 }
 
-export const SettingsView: React.FC<SettingsViewProps> = ({
+export const SettingsView = React.memo<SettingsViewProps>(({
   muted,
   volume,
   crispness,
@@ -716,4 +719,5 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       </div>
     </div>
   );
-};
+});
+SettingsView.displayName = 'SettingsView';

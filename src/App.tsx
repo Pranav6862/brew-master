@@ -489,13 +489,31 @@ export function App() {
     };
   }, []);
 
-  // Live 60fps Extraction Simulation Loop (using custom sculpted curve if present!)
+  // Live Extraction Simulation Loop (using custom sculpted curve if present!)
+  //
+  // The loop itself runs every animation frame, but the readouts it drives
+  // are only pushed into React at READOUT_INTERVAL_MS. Two reasons:
+  //
+  //  - Nothing audible depends on this rate. The sound engine schedules
+  //    the whole brew on the Web Audio clock (ctx.currentTime), so the
+  //    hiss, the grind and the pour are unaffected by how often React
+  //    re-renders.
+  //  - The crema/particle visualiser inside the dial runs on its own
+  //    requestAnimationFrame, so the motion stays smooth regardless.
+  //
+  // A 33ms cadence is ~30fps — well below what the eye can resolve off a
+  // numeric dot-matrix display — and it leaves the main thread headroom so
+  // that a button press during a shot is answered immediately instead of
+  // queueing behind a render.
+  const READOUT_INTERVAL_MS = 33;
+
   useEffect(() => {
     if (!isBrewing) return;
 
     const startTime = performance.now();
     const totalMs = targetTimeSec * 1000;
     let rafId = 0;
+    let lastPush = 0;
 
     const activePts = customCurves[activeProfile.id] ?? activeProfile.points;
 
@@ -504,27 +522,32 @@ export function App() {
       const sec = elapsed / 1000;
       const ratio = Math.min(1, elapsed / totalMs);
 
-      setElapsedSec(Math.floor(sec));
+      if (now - lastPush >= READOUT_INTERVAL_MS) {
+        lastPush = now;
 
-      const scaled = ratio * (activePts.length - 1);
-      const i0 = Math.floor(scaled);
-      const i1 = Math.min(activePts.length - 1, i0 + 1);
-      const frac = scaled - i0;
-      const pVal = activePts[i0].pressure + (activePts[i1].pressure - activePts[i0].pressure) * frac;
-      setLivePressure(Number(pVal.toFixed(1)));
-      setStreamTemp(Math.round(brewTemp + Math.sin(sec * 1.4) * 1.1));
+        setElapsedSec(Math.floor(sec));
 
-      const targetYield = doseGrams * brewRatio;
-      const poured = Math.max(0, (ratio - 0.1) / 0.9) * targetYield;
-      setLiveYieldGrams(Number(poured.toFixed(1)));
+        const scaled = ratio * (activePts.length - 1);
+        const i0 = Math.floor(scaled);
+        const i1 = Math.min(activePts.length - 1, i0 + 1);
+        const frac = scaled - i0;
+        const pVal =
+          activePts[i0].pressure + (activePts[i1].pressure - activePts[i0].pressure) * frac;
+        setLivePressure(Number(pVal.toFixed(1)));
+        setStreamTemp(Math.round(brewTemp + Math.sin(sec * 1.4) * 1.1));
 
-      // The simulated pour value only feeds the scale readout when the
-      // scale is the DEMO scale. When a real Bluetooth scale is streaming,
-      // its hardware value is authoritative and must not be overwritten by
-      // the simulation.
-      if (bleState === 'sim') {
-        setLiveScaleGrams(Number(poured.toFixed(1)));
-        setLiveScaleSource('simulated');
+        const targetYield = doseGrams * brewRatio;
+        const poured = Math.max(0, (ratio - 0.1) / 0.9) * targetYield;
+        setLiveYieldGrams(Number(poured.toFixed(1)));
+
+        // The simulated pour value only feeds the scale readout when the
+        // scale is the DEMO scale. When a real Bluetooth scale is streaming,
+        // its hardware value is authoritative and must not be overwritten by
+        // the simulation.
+        if (bleState === 'sim') {
+          setLiveScaleGrams(Number(poured.toFixed(1)));
+          setLiveScaleSource('simulated');
+        }
       }
 
       if (elapsed >= totalMs) {
@@ -629,14 +652,14 @@ export function App() {
     [showToast]
   );
 
-  const handleCycleRatio = () => {
+  const handleCycleRatio = useCallback(() => {
     const isEspresso = activeProfile.outputUnit === 'g';
     const steps = isEspresso ? [1.8, 2.05, 2.3, 2.6, 3.0] : [6.5, 7.3, 10.0, 12.0, 15.0];
     const idx = steps.findIndex((r) => Math.abs(r - brewRatio) < 0.15);
     const next = steps[(idx + 1) % steps.length];
     setBrewRatio(next);
     showToast(`比率変更 · Brew Ratio 1:${next.toFixed(1)}`);
-  };
+  }, [activeProfile.outputUnit, brewRatio, showToast]);
 
   const handleToggleFullscreen = async () => {
     soundEngine.playMechanicalClick(1.05, 0.85);
@@ -851,15 +874,84 @@ export function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [handleToggleBrew, handleAdjustDial, isBrewing, isSleeping, inspectedShot]);
 
-  const handleSelectBean = (bean: BeanItem) => {
-    setActiveBeanId(bean.id);
-    handleSelectProfile(bean.recommendedProfileId);
-    setDoseGrams(bean.dose);
-    setBrewTemp(bean.temp);
-    setTargetTimeSec(bean.timeSec);
-    setActiveTab('overview');
-    showToast(`装着 · Loaded ${bean.name} (${bean.jpName})`);
-  };
+  const handleSelectBean = useCallback(
+    (bean: BeanItem) => {
+      setActiveBeanId(bean.id);
+      handleSelectProfile(bean.recommendedProfileId);
+      setDoseGrams(bean.dose);
+      setBrewTemp(bean.temp);
+      setTargetTimeSec(bean.timeSec);
+      setActiveTab('overview');
+      showToast(`装着 · Loaded ${bean.name} (${bean.jpName})`);
+    },
+    [handleSelectProfile, showToast],
+  );
+
+  // ---------------------------------------------------------------
+  // Stable callback props.
+  //
+  // The views below are memoised so that a state change elsewhere in the
+  // app does not force them to re-render. React.memo compares props by
+  // identity, so an inline arrow function — a new function on every
+  // render — would defeat the memo entirely. These handlers are
+  // therefore declared once and passed down unchanged.
+  // ---------------------------------------------------------------
+  const handleUpdateCustomPoints = useCallback(
+    (pts: CurvePoint[] | null) => {
+      setCustomCurves((prev) => {
+        const next = { ...prev };
+        if (pts === null) {
+          delete next[activeProfile.id];
+        } else {
+          next[activeProfile.id] = pts;
+        }
+        return next;
+      });
+    },
+    [activeProfile.id],
+  );
+
+  const handleViewAnalytics = useCallback(() => setActiveTab('analytics'), []);
+  const handleReturnOverview = useCallback(() => setActiveTab('overview'), []);
+  const handleInspectShot = useCallback((shot: ShotLog) => setInspectedShot(shot), []);
+  const handleSelectAndBrew = useCallback(
+    (id: string) => {
+      handleSelectProfile(id);
+      setActiveTab('overview');
+    },
+    [handleSelectProfile],
+  );
+  const handleSelectArcMode = useCallback(
+    (mode: 'temp' | 'bloom' | 'dose', forceActive?: boolean) => {
+      setActiveArcMode(mode);
+      setDialDisplayMode((curr) => (forceActive ? mode : curr === mode ? 'time' : mode));
+    },
+    [],
+  );
+  const handleResetToTimeMode = useCallback(() => setDialDisplayMode('time'), []);
+  const handleToggleMute = useCallback(() => {
+    const next = !muted;
+    setMuted(next);
+    soundEngine.setMuted(next);
+  }, [muted]);
+  const handleVolumeChange = useCallback((v: number) => {
+    setVolume(v);
+    soundEngine.setVolume(v);
+  }, []);
+  const handleCrispnessChange = useCallback((c: number) => {
+    setCrispness(c);
+    soundEngine.setCrispness(c);
+  }, []);
+  const handleRoomReverbChange = useCallback((r: number) => {
+    setRoomReverb(r);
+    soundEngine.setRoomReverb(r);
+  }, []);
+  const handleAmbientChange = useCallback((a: AmbientMode) => {
+    setAmbient(a);
+    soundEngine.setAmbient(a);
+  }, []);
+  const handleThemeChange = useCallback((id: string) => setThemeId(id), []);
+  const handleKomorebiChange = useCallback((k: KomorebiMode) => setKomorebi(k), []);
 
   const handleGrindDose = () => {
     if (isGrinding) return;
@@ -1504,13 +1596,8 @@ export function App() {
                         doseGrams={doseGrams}
                         activeArcMode={activeArcMode}
                         dialDisplayMode={dialDisplayMode}
-                        onSelectArcMode={(mode, forceActive) => {
-                          setActiveArcMode(mode);
-                          setDialDisplayMode((curr) =>
-                            forceActive ? mode : curr === mode ? 'time' : mode
-                          );
-                        }}
-                        onResetToTimeMode={() => setDialDisplayMode('time')}
+                        onSelectArcMode={handleSelectArcMode}
+                        onResetToTimeMode={handleResetToTimeMode}
                         onAdjustValue={handleAdjustDial}
                         accentColor={activeTheme.accent}
                         accentLight={activeTheme.accentLight}
@@ -1642,17 +1729,7 @@ export function App() {
                       profiles={BREW_PROFILES}
                       activeProfile={activeProfile}
                       customPoints={customCurves[activeProfile.id] ?? null}
-                      onUpdateCustomPoints={(pts) => {
-                        setCustomCurves((prev) => {
-                          const next = { ...prev };
-                          if (pts === null) {
-                            delete next[activeProfile.id];
-                          } else {
-                            next[activeProfile.id] = pts;
-                          }
-                          return next;
-                        });
-                      }}
+                      onUpdateCustomPoints={handleUpdateCustomPoints}
                       onSelectProfile={handleSelectProfile}
                       isBrewing={isBrewing}
                       brewProgress={isBrewing ? Math.min(1, elapsedSec / Math.max(1, targetTimeSec)) : 0}
@@ -1662,7 +1739,7 @@ export function App() {
                       brewRatio={brewRatio}
                       liveYieldGrams={liveYieldGrams}
                       onCycleRatio={handleCycleRatio}
-                      onViewAnalytics={() => setActiveTab('analytics')}
+                      onViewAnalytics={handleViewAnalytics}
                       cardColor={activeTheme.accent}
                     />
                   </div>
@@ -1678,16 +1755,13 @@ export function App() {
               <ProfilesView
                 profiles={BREW_PROFILES}
                 activeProfileId={activeProfileId}
-                onSelectAndBrew={(id) => {
-                  handleSelectProfile(id);
-                  setActiveTab('overview');
-                }}
+                onSelectAndBrew={handleSelectAndBrew}
               />
             ) : activeTab === 'analytics' ? (
               <AnalyticsView
                 logs={shotLogs}
-                onReturnOverview={() => setActiveTab('overview')}
-                onInspectShot={(shot) => setInspectedShot(shot)}
+                onReturnOverview={handleReturnOverview}
+                onInspectShot={handleInspectShot}
               />
             ) : (
               <SettingsView
@@ -1698,29 +1772,13 @@ export function App() {
                 ambient={ambient}
                 activeThemeId={themeId}
                 komorebi={komorebi}
-                onToggleMute={() => {
-                  const next = !muted;
-                  setMuted(next);
-                  soundEngine.setMuted(next);
-                }}
-                onVolumeChange={(v) => {
-                  setVolume(v);
-                  soundEngine.setVolume(v);
-                }}
-                onCrispnessChange={(c) => {
-                  setCrispness(c);
-                  soundEngine.setCrispness(c);
-                }}
-                onRoomReverbChange={(r) => {
-                  setRoomReverb(r);
-                  soundEngine.setRoomReverb(r);
-                }}
-                onAmbientChange={(a) => {
-                  setAmbient(a);
-                  soundEngine.setAmbient(a);
-                }}
-                onThemeChange={(id) => setThemeId(id)}
-                onKomorebiChange={(k) => setKomorebi(k)}
+                onToggleMute={handleToggleMute}
+                onVolumeChange={handleVolumeChange}
+                onCrispnessChange={handleCrispnessChange}
+                onRoomReverbChange={handleRoomReverbChange}
+                onAmbientChange={handleAmbientChange}
+                onThemeChange={handleThemeChange}
+                onKomorebiChange={handleKomorebiChange}
                 canInstallPwa={Boolean(deferredInstallPrompt)}
                 isStandalone={isStandalone}
                 onInstallPwa={handleInstallPwa}

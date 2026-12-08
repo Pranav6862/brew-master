@@ -6,7 +6,7 @@ interface HardwareIconProps {
   active?: boolean; // brewing or grinding right now
 }
 
-export const MachineAres90: React.FC<HardwareIconProps> = ({
+export const MachineAres90 = React.memo<HardwareIconProps>(({
   className = '',
   selected = false,
   active = false,
@@ -84,9 +84,10 @@ export const MachineAres90: React.FC<HardwareIconProps> = ({
       </g>
     )}
   </svg>
-);
+));
+MachineAres90.displayName = 'MachineAres90';
 
-export const MachineSigmaLita: React.FC<HardwareIconProps> = ({
+export const MachineSigmaLita = React.memo<HardwareIconProps>(({
   className = '',
   selected = false,
   active = false,
@@ -150,9 +151,10 @@ export const MachineSigmaLita: React.FC<HardwareIconProps> = ({
       )}
     </circle>
   </svg>
-);
+));
+MachineSigmaLita.displayName = 'MachineSigmaLita';
 
-export const GrinderAres: React.FC<HardwareIconProps> = ({
+export const GrinderAres = React.memo<HardwareIconProps>(({
   className = '',
   selected = false,
   active = false,
@@ -219,9 +221,10 @@ export const GrinderAres: React.FC<HardwareIconProps> = ({
     {/* Base */}
     <rect x="26" y="63" width="28" height="6" rx="2" fill="#1D1F1E" />
   </svg>
-);
+));
+GrinderAres.displayName = 'GrinderAres';
 
-export const GrinderMonolith: React.FC<HardwareIconProps> = ({
+export const GrinderMonolith = React.memo<HardwareIconProps>(({
   className = '',
   selected = false,
   active = false,
@@ -275,9 +278,10 @@ export const GrinderMonolith: React.FC<HardwareIconProps> = ({
     <rect x="25" y="60" width="30" height="8" rx="2.5" fill="#292B2A" />
     <rect x="35" y="54" width="10" height="6" rx="1" fill="#8D928F" />
   </svg>
-);
+));
+GrinderMonolith.displayName = 'GrinderMonolith';
 
-export const KettleKyoto: React.FC<HardwareIconProps> = ({
+export const KettleKyoto = React.memo<HardwareIconProps>(({
   className = '',
   selected = false,
   active = false,
@@ -312,4 +316,5 @@ export const KettleKyoto: React.FC<HardwareIconProps> = ({
     {/* Handle */}
     <path d="M51 35C59 35 61 45 54 52" stroke="#9A7B5C" strokeWidth="3.2" strokeLinecap="round" />
   </svg>
-);
+));
+KettleKyoto.displayName = 'KettleKyoto';

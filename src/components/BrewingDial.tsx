@@ -33,7 +33,7 @@ const BeanIcon: React.FC<{ className?: string }> = ({ className = '' }) => (
   </svg>
 );
 
-export const BrewingDial: React.FC<BrewingDialProps> = ({
+export const BrewingDial = React.memo<BrewingDialProps>(({
   isBrewing,
   isGrinding = false,
   isSleeping,
@@ -633,4 +633,5 @@ export const BrewingDial: React.FC<BrewingDialProps> = ({
       </div>
     </div>
   );
-};
+});
+BrewingDial.displayName = 'BrewingDial';
