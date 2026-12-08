@@ -4,7 +4,7 @@
  * Resolution order for SITE_ORIGIN:
  *   1. process.env.SITE_ORIGIN        (CI / hosting dashboard env var)
  *   2. SITE_ORIGIN in .env             (local development)
- *   3. https://pranav6862.github.io/kissa-01   (verified live default)
+ *   3. https://pranav6862.github.io/brew-master   (verified live default)
  *
  * The default points at the one origin that is actually verified live
  * (the GitHub Pages project site). kissa-01.studio is kept as an explicit
@@ -22,9 +22,9 @@
  *
  * Instead, SITE_ORIGIN is parsed and SPLIT:
  *
- *   SITE_ORIGIN=https://pranav6862.github.io/kissa-01
+ *   SITE_ORIGIN=https://pranav6862.github.io/brew-master
  *     -> SITE_ORIGIN = https://pranav6862.github.io
- *     -> BASE_PATH   = /kissa-01/
+ *     -> BASE_PATH   = /brew-master/
  *
  *   SITE_ORIGIN=https://kissa-01.studio
  *     -> SITE_ORIGIN = https://kissa-01.studio
@@ -64,7 +64,7 @@ function readDotEnv() {
 const fileVars = readDotEnv();
 
 /** The verified live origin. Override with SITE_ORIGIN for a custom domain. */
-const DEFAULT_SITE_ORIGIN = 'https://pranav6862.github.io/kissa-01';
+const DEFAULT_SITE_ORIGIN = 'https://pranav6862.github.io/brew-master';
 
 const rawOrigin = String(
   process.env.SITE_ORIGIN || fileVars.SITE_ORIGIN || DEFAULT_SITE_ORIGIN
@@ -126,7 +126,7 @@ export const PUBLIC_BASE_NO_SLASH = PUBLIC_BASE.replace(/\/+$/, '');
 
 /**
  * A root-relative public URL for a path below the base, e.g.
- *   publicUrl('guides/x/') -> '/kissa-01/guides/x/'
+ *   publicUrl('guides/x/') -> '/brew-master/guides/x/'
  */
 export const publicUrl = (relPath = '') => `${BASE_PATH}${String(relPath).replace(/^\/+/, '')}`;
 

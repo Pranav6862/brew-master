@@ -47,8 +47,8 @@ jobs:
           # both carry that prefix. SITE_ORIGIN may include the path (it is
           # split into origin + base automatically) or BASE_PATH can be set
           # separately — setting both to different values fails the build.
-          SITE_ORIGIN: https://pranav6862.github.io/kissa-01
-          BASE_PATH: /kissa-01/
+          SITE_ORIGIN: https://pranav6862.github.io/brew-master
+          BASE_PATH: /brew-master/
         run: npm run build
 
       # The deploy gate. Runs against the exact artifact that is about to be
@@ -65,8 +65,8 @@ jobs:
           test -f dist/404.html
           test -f dist/.nojekyll
           test -f dist/guides/index.html
-          grep -q '/kissa-01/assets/' dist/index.html
-          grep -q 'https://pranav6862.github.io/kissa-01' dist/sitemap.xml
+          grep -q '/brew-master/assets/' dist/index.html
+          grep -q 'https://pranav6862.github.io/brew-master' dist/sitemap.xml
 
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

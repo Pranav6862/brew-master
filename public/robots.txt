@@ -4,4 +4,4 @@ Allow: /
 
 Disallow: /dist/
 
-Sitemap: https://pranav6862.github.io/kissa-01/sitemap.xml
+Sitemap: https://pranav6862.github.io/brew-master/sitemap.xml
