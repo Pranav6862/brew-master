@@ -61,8 +61,13 @@ Quick version (Cloudflare Pages):
 
 `npm run preflight` validates the built output before you deploy: canonical
 and sitemap origins, guide JSON-LD, **every absolute link resolving to a real
-file**, the presence of `_headers`, and the absence of a catch-all rewrite.
-A broken build fails locally in seconds instead of in production.
+file**, the manifest's icon and scope paths, `llms.txt` coverage, root-absolute
+routes inside the bundled JS, the presence of `_headers`, and the absence of a
+catch-all rewrite. A broken build fails locally in seconds instead of in
+production.
+
+`npm run verify` runs the secrets scan, the BLE parser tests, the type check,
+the build and the preflight in one go.
 
 ## What's in here
 
@@ -72,11 +77,14 @@ A broken build fails locally in seconds instead of in production.
 | `src/data/kissaData.ts` | Brew profiles, equipment, bean records, support-page config |
 | `src/audio/soundEngine.ts` | **Locked.** Web Audio ASMR engine. Do not alter — see below |
 | `src/audio/soundEngine.safe-checkpoint.ts.bak` | Byte-identical checkpoint of the above |
-| `scripts/seo-content.mjs` | Source content for the five Field Guides |
-| `scripts/build-seo.mjs` | Renders guides, hub, `sitemap.xml`, `robots.txt`, JSON-LD |
-| `scripts/site-config.mjs` | Single source of truth for `SITE_ORIGIN` / `BASE_PATH` |
+| `src/lib/bleScale.ts` | Web Bluetooth client — subscribes to the scale's weight characteristic |
+| `scripts/seo-content.mjs` | Source content for the five Field Guides, plus the source catalogue |
+| `scripts/build-seo.mjs` | Renders guides, hub, about page, `sitemap.xml`, `robots.txt`, `llms.txt`, JSON-LD |
+| `scripts/site-config.mjs` | Single source of truth for `SITE_ORIGIN` / `BASE_PATH` / content date |
 | `scripts/check-no-secrets.mjs` | CI guard — fails on any credential or personal datum |
+| `scripts/test-ble-parsers.mjs` | Unit tests for the BLE weight parsers |
 | `public/guides/` | Generated crawlable pages (do not hand-edit) |
+| `public/about/` | Generated methodology page (do not hand-edit) |
 | `public/_headers` | Per-route cache + security headers (Cloudflare Pages) |
 | `public/404.html` | Branded not-found page |
 | `docs/DEPLOYMENT.md` | Full deployment runbook |
@@ -84,6 +92,18 @@ A broken build fails locally in seconds instead of in production.
 
 ## Architecture notes
 
+- **Telemetry is generated, and the product says so.** The console's pressure, flow,
+  temperature and yield are computed from the selected brew profile, not read from
+  hardware. The UI labels the simulation, the guides say it, and `/about/` explains it.
+  The one exception is a paired Bluetooth scale, whose weight *is* a live hardware
+  reading — `src/lib/bleScale.ts` subscribes to the SIG Weight Measurement
+  characteristic (0x2A9D) and the common vendor 0xFFE1 transport. Do not let a
+  simulated value reach a readout labelled as a measurement.
+- **Every guide figure is traceable.** `scripts/seo-content.mjs` holds a catalogue of
+  sources that were actually fetched and read. A guide's `sources` array renders as a
+  visible reference list and as schema.org citation nodes. Published recipes are
+  framed as one shop's convention, not as standards, and where they conflict the guide
+  gives the range.
 - **The console is the product.** It is deliberately ad-free and stays that way — it is
   the artefact people screenshot and share. Any monetisation lives on the static guides.
 - **No payment processing in-app.** Support is an optional link to a *hosted* payment
