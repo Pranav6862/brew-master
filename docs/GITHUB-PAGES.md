@@ -35,11 +35,15 @@ path needs that prefix. The build handles this with two environment variables:
 | Variable | Value |
 | :--- | :--- |
 | `SITE_ORIGIN` | `https://pranav6862.github.io/kissa-01` |
-| `BASE_PATH` | `/kissa-01/` |
+| `BASE_PATH` | `/kissa-01/` (derived automatically; set explicitly for clarity) |
 
-They are set in `.github/workflows/deploy-pages.yml`. The same two variables
-drive Cloudflare Pages, where `BASE_PATH` is `/` and `SITE_ORIGIN` is your
-custom domain — that is why the codebase has no hard-coded paths.
+They are set in `.github/workflows/deploy-pages.yml`. The same variables drive
+Cloudflare Pages, where `SITE_ORIGIN` is your custom domain and the base path
+derives to `/` — that is why the codebase has no hard-coded paths.
+
+`SITE_ORIGIN` carries the `/kissa-01/` path and is split into host + base
+automatically, so the two variables can never disagree and produce a
+`/kissa-01/kissa-01/` double prefix.
 
 Everything base-aware:
 

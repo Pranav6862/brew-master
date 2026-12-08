@@ -44,7 +44,9 @@ jobs:
       - name: Build
         env:
           # Project sites live under /<repo>/, so assets and canonicals must
-          # both carry that prefix.
+          # both carry that prefix. SITE_ORIGIN may include the path (it is
+          # split into origin + base automatically) or BASE_PATH can be set
+          # separately — setting both to different values fails the build.
           SITE_ORIGIN: https://pranav6862.github.io/kissa-01
           BASE_PATH: /kissa-01/
         run: npm run build

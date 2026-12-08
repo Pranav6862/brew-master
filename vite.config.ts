@@ -1,24 +1,27 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
-import { SITE_ORIGIN, BASE_PATH } from './scripts/site-config.mjs';
+import { BASE_PATH, PUBLIC_BASE_NO_SLASH } from './scripts/site-config.mjs';
 
 /**
- * Replaces the __SITE_ORIGIN__ and __BASE__ placeholders in index.html with
- * the real origin and public base path.
+ * Replaces the __SITE_BASE__ and __BASE__ placeholders in index.html.
  *
- * Keeps canonical / hreflang / og:url in sync with scripts/seo-content.mjs,
- * which uses the same SITE_ORIGIN value, and makes every absolute asset path
- * work when the site is served from a sub-path (e.g. a GitHub Pages project
- * site at /kissa-01/).
+ *   __SITE_BASE__ -> https://host/base   (absolute, no trailing slash)
+ *   __BASE__      -> /base/              (root-relative, for asset paths)
+ *
+ * Both come from scripts/site-config.mjs, the same module the SEO
+ * generator uses, so canonical / hreflang / og:url / sitemap.xml and
+ * robots.txt can never drift apart. Keeping the absolute and relative
+ * forms separate is what makes one build correct on a root domain and on
+ * a GitHub Pages project site at /<repo>/ without rewriting anything.
  */
-function siteOrigin(origin: string, base: string): Plugin {
+function siteOrigin(absoluteBase: string, base: string): Plugin {
   return {
     name: 'kissa-site-origin',
     transformIndexHtml: {
       order: 'pre',
       handler(html) {
-        return html.replaceAll('__SITE_ORIGIN__', origin).replaceAll('__BASE__', base);
+        return html.replaceAll('__SITE_BASE__', absoluteBase).replaceAll('__BASE__', base);
       },
     },
   };
@@ -26,7 +29,7 @@ function siteOrigin(origin: string, base: string): Plugin {
 
 export default defineConfig({
   base: BASE_PATH || '/',
-  plugins: [react(), tailwindcss(), siteOrigin(SITE_ORIGIN, BASE_PATH)],
+  plugins: [react(), tailwindcss(), siteOrigin(PUBLIC_BASE_NO_SLASH, BASE_PATH)],
   server: {
     host: '0.0.0.0',
     port: 5173,

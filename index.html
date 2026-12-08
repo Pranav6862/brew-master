@@ -17,9 +17,9 @@
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="author" content="KISSA-01 Studio" />
     <meta name="googlebot" content="index, follow" />
-    <link rel="canonical" href="__SITE_ORIGIN__/" />
-    <link rel="alternate" hreflang="x-default" href="__SITE_ORIGIN__/" />
-    <link rel="alternate" hreflang="en" href="__SITE_ORIGIN__/" />
+    <link rel="canonical" href="__SITE_BASE__/" />
+    <link rel="alternate" hreflang="x-default" href="__SITE_BASE__/" />
+    <link rel="alternate" hreflang="en" href="__SITE_BASE__/" />
     <meta property="og:title" content="KISSA-01 喫茶零壱 — Japanese Coffee &amp; Matcha Telemetry Lab" />
     <meta
       property="og:description"
@@ -29,8 +29,8 @@
     <meta property="og:site_name" content="KISSA-01 Studio" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:alternate_locale" content="ja_JP" />
-    <meta property="og:url" content="__SITE_ORIGIN__/" />
-    <meta property="og:image" content="__SITE_ORIGIN__/og-card.png" />
+    <meta property="og:url" content="__SITE_BASE__/" />
+    <meta property="og:image" content="__SITE_BASE__/og-card.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="KISSA-01 Studio — Japanese coffee and matcha telemetry console" />
@@ -42,7 +42,7 @@
       name="twitter:description"
       content="Espresso pressure and flow curves, pour-over bloom timing, matcha ratios, and kissaten brew profiles — a free Japanese coffee telemetry lab."
     />
-    <meta name="twitter:image" content="__SITE_ORIGIN__/og-card.png" />
+    <meta name="twitter:image" content="__SITE_BASE__/og-card.png" />
     <meta name="twitter:image:alt" content="KISSA-01 Studio — Japanese coffee and matcha telemetry console" />
     <meta name="theme-color" content="#8BA99B" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -52,6 +52,7 @@
     <link rel="manifest" href="__BASE__manifest.webmanifest" />
     <link rel="sitemap" type="application/xml" href="__BASE__sitemap.xml" />
     <link rel="icon" type="image/svg+xml" href="__BASE__favicon.svg" />
+    <link rel="alternate" type="text/plain" href="__BASE__llms.txt" title="KISSA-01 for AI retrieval systems" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -64,12 +65,12 @@
         "@graph": [
           {
             "@type": "Organization",
-            "@id": "__SITE_ORIGIN__/#organization",
+            "@id": "__SITE_BASE__/#organization",
             "name": "KISSA-01 Studio",
             "alternateName": "喫茶零壱",
-            "url": "__SITE_ORIGIN__/",
-            "logo": "__SITE_ORIGIN__/icon-512.png",
-            "image": "__SITE_ORIGIN__/og-card.png",
+            "url": "__SITE_BASE__/",
+            "logo": "__SITE_BASE__/icon-512.png",
+            "image": "__SITE_BASE__/og-card.png",
             "description": "An independent studio publishing free tools and field guides for Japanese coffee and matcha brewing.",
             "areaServed": "Worldwide",
             "knowsAbout": [
@@ -82,16 +83,16 @@
           },
           {
             "@type": "WebApplication",
-            "@id": "__SITE_ORIGIN__/#app",
+            "@id": "__SITE_BASE__/#app",
             "name": "KISSA-01 喫茶零壱",
-            "url": "__SITE_ORIGIN__/",
+            "url": "__SITE_BASE__/",
             "applicationCategory": "UtilitiesApplication",
             "applicationSubCategory": "Coffee & Matcha Brewing Telemetry",
             "operatingSystem": "Any modern browser",
             "browserRequirements": "Requires JavaScript and Web Audio for sound.",
             "inLanguage": ["en", "ja"],
             "description": "A free browser-based coffee and matcha telemetry lab with interactive espresso pressure and flow curves, pour-over bloom timing, a ratio dial, and procedural ASMR extraction audio.",
-            "image": "__SITE_ORIGIN__/og-card.png",
+            "image": "__SITE_BASE__/og-card.png",
             "isAccessibleForFree": true,
             "offers": {
               "@type": "Offer",
@@ -107,18 +108,18 @@
               "Procedural Web Audio ASMR extraction and grinder sounds",
               "Dot-matrix Kyoto clock and tasting card export"
             ],
-            "publisher": { "@id": "__SITE_ORIGIN__/#organization" },
+            "publisher": { "@id": "__SITE_BASE__/#organization" },
             "hasPart": [
-              { "@id": "__SITE_ORIGIN__/guides/espresso-pressure-flow-curve/" },
-              { "@id": "__SITE_ORIGIN__/guides/matcha-usucha-koicha-ratio/" },
-              { "@id": "__SITE_ORIGIN__/guides/coffee-to-water-ratio/" },
-              { "@id": "__SITE_ORIGIN__/guides/pour-over-bloom-and-pours/" },
-              { "@id": "__SITE_ORIGIN__/guides/kissaten-brew-methods/" }
+              { "@id": "__SITE_BASE__/guides/espresso-pressure-flow-curve/" },
+              { "@id": "__SITE_BASE__/guides/matcha-usucha-koicha-ratio/" },
+              { "@id": "__SITE_BASE__/guides/coffee-to-water-ratio/" },
+              { "@id": "__SITE_BASE__/guides/pour-over-bloom-and-pours/" },
+              { "@id": "__SITE_BASE__/guides/kissaten-brew-methods/" }
             ]
           },
           {
             "@type": "FAQPage",
-            "@id": "__SITE_ORIGIN__/#faq",
+            "@id": "__SITE_BASE__/#faq",
             "mainEntity": [
               {
                 "@type": "Question",
@@ -141,7 +142,7 @@
                 "name": "Do I need a Bluetooth coffee scale to use it?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "No. A built-in demo equipment mode simulates a connected scale, grinder and dripper so every dial, curve and readout works without hardware. A real Bluetooth scale can be connected when available."
+                  "text": "No. A built-in demo equipment mode simulates a connected scale, grinder and dripper so every dial, curve and readout works without hardware. Where the browser supports Web Bluetooth, you can also pair a real scale — KISSA-01 then reads live weight values from it, and the demo mode is clearly labelled as simulated."
                 }
               },
               {
@@ -195,7 +196,7 @@
         <h3 style="font-size:16px;margin:18px 0 4px">Is KISSA-01 free?</h3>
         <p style="margin:0 0 12px">Yes — no account, no upload, no paywall. Donations are optional.</p>
         <h3 style="font-size:16px;margin:18px 0 4px">Do I need a Bluetooth coffee scale?</h3>
-        <p style="margin:0 0 12px">No. A demo mode simulates a connected scale, grinder and dripper so every curve and dial works without hardware.</p>
+        <p style="margin:0 0 12px">No. A demo mode simulates a connected scale, grinder and dripper so every curve and dial works without hardware. With a Web Bluetooth-capable browser you can also pair a real scale and read live weight values from it.</p>
         <h3 style="font-size:16px;margin:18px 0 4px">Does it work offline?</h3>
         <p style="margin:0">Yes. A service worker serves the app and all audio is synthesised locally with the Web Audio API.</p>
       </section>

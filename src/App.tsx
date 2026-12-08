@@ -56,6 +56,7 @@ import {
   ShotLog,
 } from './data/kissaData';
 import { soundEngine, AmbientMode } from './audio/soundEngine';
+import { connectScale, type ScaleConnection } from './lib/bleScale';
 
 type NavTab = 'overview' | 'beans' | 'profiles' | 'analytics' | 'settings';
 
@@ -332,8 +333,20 @@ export function App() {
   const [ambient, setAmbient] = useState<AmbientMode>('none');
 
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
-  const [bleState, setBleState] = useState<'off' | 'sim' | 'connected'>('off');
+  const [bleState, setBleState] = useState<'off' | 'connecting' | 'sim' | 'connected'>('off');
   const [liveScaleGrams, setLiveScaleGrams] = useState<number>(0);
+  /**
+   * Where the live scale value is coming from.
+   *   'none'      — no scale attached
+   *   'simulated' — the built-in demo scale (clearly labelled in the UI)
+   *   'hardware'  — a real Bluetooth scale is streaming weight values
+   *   'hardware-pending' — paired, but no weight notification has arrived yet
+   */
+  const [liveScaleSource, setLiveScaleSource] = useState<
+    'none' | 'simulated' | 'hardware' | 'hardware-pending'
+  >('none');
+  /** Holds the open GATT connection so it can be torn down on disconnect. */
+  const bleConnectionRef = useRef<ScaleConnection | null>(null);
   const [deferredInstallPrompt, setDeferredInstallPrompt] = useState<{
     prompt: () => Promise<void>;
     userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
@@ -488,8 +501,14 @@ export function App() {
       const targetYield = doseGrams * brewRatio;
       const poured = Math.max(0, (ratio - 0.1) / 0.9) * targetYield;
       setLiveYieldGrams(Number(poured.toFixed(1)));
-      if (bleState !== 'off') {
+
+      // The simulated pour value only feeds the scale readout when the
+      // scale is the DEMO scale. When a real Bluetooth scale is streaming,
+      // its hardware value is authoritative and must not be overwritten by
+      // the simulation.
+      if (bleState === 'sim') {
         setLiveScaleGrams(Number(poured.toFixed(1)));
+        setLiveScaleSource('simulated');
       }
 
       if (elapsed >= totalMs) {
@@ -619,33 +638,66 @@ export function App() {
 
   const handleConnectBleScale = async () => {
     soundEngine.playMechanicalClick(1.12, 0.85);
+
+    // Already in any scale mode -> disconnect / fall back to off.
     if (bleState !== 'off') {
+      bleConnectionRef.current?.disconnect();
+      bleConnectionRef.current = null;
       setBleState('off');
       setLiveScaleGrams(0);
+      setLiveScaleSource('none');
       showToast('秤解除 · Scale Disconnected');
       return;
     }
 
-    const navBle = (navigator as unknown as {
-      bluetooth?: { requestDevice: (opts: unknown) => Promise<{ name?: string }> };
-    }).bluetooth;
+    setBleState('connecting');
+    showToast('Bluetooth 接続中 · Looking for a scale…');
 
-    if (navBle) {
-      try {
-        const device = await navBle.requestDevice({
-          acceptAllDevices: true,
-          optionalServices: ['0000181d-0000-1000-8000-00805f9b34fb'],
-        });
-        setBleState('connected');
-        showToast(`BLE Scale Paired · ${device.name || 'Smart Scale'}`);
-        return;
-      } catch {
-        // User cancelled or no physical device nearby -> smooth simulated scale fallback
-      }
+    const connection = await connectScale({
+      onWeight: (grams) => {
+        // A real hardware reading. This is the only path that sets the
+        // live scale value from an external device.
+        setLiveScaleGrams(grams);
+        setLiveScaleSource('hardware');
+      },
+      onState: (next) => {
+        if (next === 'off') {
+          setBleState('off');
+          setLiveScaleSource('none');
+        }
+      },
+    });
+
+    if (connection.state === 'connected') {
+      bleConnectionRef.current = connection;
+      setBleState('connected');
+      setLiveScaleSource(connection.hasLiveWeight ? 'hardware' : 'hardware-pending');
+      showToast(
+        `秤接続 · ${connection.deviceName || 'Smart Scale'} · ${
+          connection.transport === 'sig-2a9d' ? 'Weight Measurement' : 'Vendor weight'
+        }`
+      );
+      return;
     }
+
+    if (connection.state === 'off') {
+      setBleState('off');
+      setLiveScaleSource('none');
+      showToast('接続中止 · Scale connection cancelled');
+      return;
+    }
+
+    // Paired but no readable weight characteristic, or no Web Bluetooth at
+    // all. Fall back to the demo scale, and say so plainly — never present
+    // simulated grams as if they came from hardware.
+    bleConnectionRef.current = null;
     setBleState('sim');
-    setLiveScaleGrams(0);
-    showToast('試用秤 · Demo Telemetry Scale Active');
+    setLiveScaleSource('simulated');
+    showToast(
+      `デモ秤 · Demo scale (simulated)${
+        connection.reason ? ' — ' + connection.reason : ''
+      }`
+    );
   };
 
   const handleInstallPwa = async () => {
@@ -992,22 +1044,46 @@ export function App() {
               })}
             </div>
 
-            {/* BLE Scale Stream Toggle */}
+            {/* BLE Scale Toggle — real hardware when paired, demo otherwise */}
             <button
               type="button"
               onClick={handleConnectBleScale}
-              title={bleState === 'off' ? '秤接続 · Connect Bluetooth / Live Scale' : 'Scale Active (Click to disconnect)'}
+              title={
+                bleState === 'off'
+                  ? '秤接続 · Connect a Bluetooth scale'
+                  : bleState === 'connected'
+                  ? 'Hardware scale streaming · click to disconnect'
+                  : bleState === 'connecting'
+                  ? 'Connecting…'
+                  : 'Demo scale (simulated values) · click to disconnect'
+              }
+              aria-label={
+                bleState === 'connected'
+                  ? 'Bluetooth scale connected, showing live hardware weight'
+                  : bleState === 'sim'
+                  ? 'Demo scale active, showing simulated weight'
+                  : 'Connect a Bluetooth scale'
+              }
               className={`tactile-btn hidden sm:flex items-center gap-1.5 px-2.5 h-10 rounded-full border text-[11px] shadow-sm transition-all ${
-                bleState !== 'off'
+                bleState === 'connected'
                   ? 'bg-[#DCE7E1] border-[#8BA99B] text-[#22392D]'
+                  : bleState === 'sim'
+                  ? 'bg-[#F0EAD9] border-[#C9B98A] text-[#5A4C24]'
+                  : bleState === 'connecting'
+                  ? 'bg-[#ECECE9] border-white/70 text-[#3D423F] opacity-70'
                   : 'bg-[#ECECE9] hover:bg-white border-white/70 text-[#3D423F]'
               }`}
             >
               <Bluetooth className="w-3.5 h-3.5" />
-              {bleState !== 'off' && (
+              {bleState !== 'off' && bleState !== 'connecting' && (
                 <span className="font-mono text-[10.5px]">
-                  {isBrewing ? `${liveScaleGrams.toFixed(1)}g` : `${doseGrams.toFixed(1)}g`}
+                  {liveScaleSource === 'hardware' && isBrewing
+                    ? `${liveScaleGrams.toFixed(1)}g`
+                    : `${doseGrams.toFixed(1)}g`}
                 </span>
+              )}
+              {bleState === 'sim' && (
+                <span className="font-mono text-[9px] tracking-[0.12em] opacity-80">DEMO</span>
               )}
             </button>
 
@@ -1624,15 +1700,15 @@ export function App() {
             >
               <span className="tracking-[0.14em] text-[#8A877E]">フィールドガイド · FIELD GUIDE</span>
               {[
-                { href: '/guides/espresso-pressure-flow-curve/', jp: '圧力曲線', en: 'Espresso curves' },
-                { href: '/guides/coffee-to-water-ratio/', jp: '抽出比率', en: 'Brew ratios' },
-                { href: '/guides/pour-over-bloom-and-pours/', jp: '蒸らしと注ぎ', en: 'Bloom & pours' },
-                { href: '/guides/matcha-usucha-koicha-ratio/', jp: '抹茶の比率', en: 'Matcha ratios' },
-                { href: '/guides/kissaten-brew-methods/', jp: '喫茶店の抽出', en: 'Kissaten methods' },
+                { slug: 'espresso-pressure-flow-curve', jp: '圧力曲線', en: 'Espresso curves' },
+                { slug: 'coffee-to-water-ratio', jp: '抽出比率', en: 'Brew ratios' },
+                { slug: 'pour-over-bloom-and-pours', jp: '蒸らしと注ぎ', en: 'Bloom & pours' },
+                { slug: 'matcha-usucha-koicha-ratio', jp: '抹茶の比率', en: 'Matcha ratios' },
+                { slug: 'kissaten-brew-methods', jp: '喫茶店の抽出', en: 'Kissaten methods' },
               ].map((g) => (
                 <a
-                  key={g.href}
-                  href={g.href}
+                  key={g.slug}
+                  href={`${import.meta.env.BASE_URL}guides/${g.slug}/`}
                   className="underline-offset-2 transition-colors hover:text-[#C2503C] hover:underline"
                 >
                   <span className="text-[#8A877E]">{g.jp}</span>

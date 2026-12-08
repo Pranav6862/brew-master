@@ -77,8 +77,8 @@ for a custom domain.
 
 | Variable | Required | Default | Purpose |
 | :--- | :--- | :--- | :--- |
-| `SITE_ORIGIN` | for a custom domain | `https://kissa-01.studio` | Canonical tags, hreflang, `og:url`, `sitemap.xml`, `robots.txt` |
-| `BASE_PATH` | only for a GitHub Pages *project* site | `/` | Public asset base |
+| `SITE_ORIGIN` | for a custom domain | `https://pranav6862.github.io/kissa-01` | Canonical tags, hreflang, `og:url`, `sitemap.xml`, `robots.txt` |
+| `BASE_PATH` | only when it differs from the origin's path | derived from `SITE_ORIGIN` | Public asset base |
 | `NODE_VERSION` | recommended | — | `20` |
 
 **There are no secrets.** No API keys, no tokens, no `.env` values needed to
@@ -92,6 +92,22 @@ equivalent for CI.
 Every absolute URL in the build comes from this single value
 (`scripts/site-config.mjs`). Set it to the **final production origin** before
 the first deploy, e.g. `https://kissa-01.studio`.
+
+`SITE_ORIGIN` may include a path, and that path becomes the base path:
+
+| `SITE_ORIGIN` | derived `BASE_PATH` | public base |
+| :--- | :--- | :--- |
+| `https://kissa-01.studio` | `/` | `https://kissa-01.studio/` |
+| `https://pranav6862.github.io/kissa-01` | `/kissa-01/` | `https://pranav6862.github.io/kissa-01/` |
+
+This is deliberate. A GitHub Pages *project* site needs `/kissa-01/` on every
+asset path **and** in every canonical. Making the operator set both
+`SITE_ORIGIN` and `BASE_PATH` by hand is how the `/kissa-01/kissa-01/...`
+double-prefix bug happens, so the origin is split automatically instead.
+
+Setting `BASE_PATH` explicitly still overrides the derived value, and a
+contradictory pair (`SITE_ORIGIN` implying `/a/` but `BASE_PATH=/b/`) fails
+the build loudly rather than shipping a broken site.
 
 If you deploy to a different domain and forget to set it, the site still works
 but every canonical, `og:url` and sitemap entry points at the old domain —

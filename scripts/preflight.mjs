@@ -13,6 +13,8 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { SITE_ORIGIN, BASE_PATH, PUBLIC_BASE } from './site-config.mjs';
+import { GUIDES } from './seo-content.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DIST = path.join(ROOT, 'dist');
@@ -26,14 +28,16 @@ const warn = (m) => warnings.push(m);
 const note = (m) => notes.push(m);
 
 /* ------------------------------------------------------------- expected config */
-const expectedOrigin = (process.env.SITE_ORIGIN || 'https://kissa-01.studio').replace(/\/+$/, '');
-const expectedBase = (
-  String(process.env.BASE_PATH || '/').trim().replace(/\/+$/, '') || ''
-) + '/';
+/*
+ * The same module the build uses, so preflight can never disagree with the
+ * artifact it is checking. PUBLIC_BASE is the absolute prefix every public
+ * URL must carry; expectedOrigin stays as the bare host for the few checks
+ * that are genuinely origin-level.
+ */
+const expectedOrigin = SITE_ORIGIN;
+const expectedBase = BASE_PATH;
+const expectedPublicBase = PUBLIC_BASE;
 
-if (!/^https?:\/\//.test(expectedOrigin)) {
-  err(`SITE_ORIGIN is not a URL: "${expectedOrigin}"`);
-}
 if (!expectedBase.startsWith('/') || !expectedBase.endsWith('/')) {
   err(`BASE_PATH must start and end with "/": "${expectedBase}"`);
 }
@@ -51,7 +55,15 @@ const read = (rel) => {
 const exists = (rel) => fs.existsSync(path.join(DIST, rel));
 
 /* ------------------------------------------------------------- required files */
-for (const f of ['index.html', '404.html', 'sitemap.xml', 'robots.txt', 'sw.js', 'manifest.webmanifest']) {
+for (const f of [
+  'index.html',
+  '404.html',
+  'sitemap.xml',
+  'robots.txt',
+  'sw.js',
+  'manifest.webmanifest',
+  'llms.txt',
+]) {
   if (!exists(f)) err(`dist/${f} is missing`);
 }
 if (!exists('.nojekyll')) {
@@ -103,17 +115,18 @@ const indexHtml = read('index.html') || '';
 const canonical = (indexHtml.match(/<link rel="canonical" href="([^"]+)"/) || [])[1];
 if (!canonical) {
   err('dist/index.html has no canonical link');
-} else if (!canonical.startsWith(expectedOrigin)) {
-  err(`canonical points at "${canonical}" but SITE_ORIGIN is "${expectedOrigin}"`);
+} else if (canonical !== expectedPublicBase) {
+  err(`canonical is "${canonical}" but should be "${expectedPublicBase}"`);
 }
 
 for (const [label, re] of [
   ['og:url', /<meta property="og:url" content="([^"]+)"/],
   ['twitter:image', /<meta name="twitter:image" content="([^"]+)"/],
+  ['og:image', /<meta property="og:image" content="([^"]+)"/],
 ]) {
   const v = (indexHtml.match(re) || [])[1];
-  if (v && !v.startsWith(expectedOrigin)) {
-    err(`${label} points at "${v}" but SITE_ORIGIN is "${expectedOrigin}"`);
+  if (v && !v.startsWith(expectedPublicBase)) {
+    err(`${label} points at "${v}" but the public base is "${expectedPublicBase}"`);
   }
 }
 
@@ -124,8 +137,8 @@ if (!locs.length) {
   err('dist/sitemap.xml has no <loc> entries');
 }
 for (const loc of locs) {
-  if (!loc.startsWith(expectedOrigin)) {
-    err(`sitemap contains a URL on the wrong origin: ${loc}`);
+  if (!loc.startsWith(expectedPublicBase)) {
+    err(`sitemap contains a URL outside the public base "${expectedPublicBase}": ${loc}`);
     break;
   }
 }
@@ -137,8 +150,8 @@ const robots = read('robots.txt') || '';
 const robotsSitemap = (robots.match(/^Sitemap:\s*(\S+)/m) || [])[1];
 if (!robotsSitemap) {
   err('dist/robots.txt has no Sitemap: directive');
-} else if (!robotsSitemap.startsWith(expectedOrigin)) {
-  err(`robots.txt Sitemap is "${robotsSitemap}" but SITE_ORIGIN is "${expectedOrigin}"`);
+} else if (robotsSitemap !== `${expectedPublicBase}sitemap.xml`) {
+  err(`robots.txt Sitemap is "${robotsSitemap}" but should be "${expectedPublicBase}sitemap.xml"`);
 }
 
 /* ------------------------------------------------------------- guides + JSON-LD */
@@ -166,8 +179,75 @@ if (!fs.existsSync(guidesDir)) {
       }
     }
     const c = (html.match(/<link rel="canonical" href="([^"]+)"/) || [])[1];
-    if (!c || !c.startsWith(expectedOrigin)) {
-      err(`guides/${slug} canonical is "${c}" but SITE_ORIGIN is "${expectedOrigin}"`);
+    if (!c || !c.startsWith(expectedPublicBase)) {
+      err(`guides/${slug} canonical is "${c}" but the public base is "${expectedPublicBase}"`);
+    }
+  }
+}
+
+/* ------------------------------------------------------------- llms.txt */
+const llms = read('llms.txt') || '';
+if (llms) {
+  // Every URL in llms.txt must be absolute and inside the public base,
+  // because an AI retrieval system has no relative-path context.
+  const llmsUrls = [...llms.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)].map((m) => m[1]);
+  if (!llmsUrls.length) {
+    err('dist/llms.txt contains no links');
+  }
+  for (const u of llmsUrls) {
+    if (!u.startsWith(expectedPublicBase)) {
+      err(`llms.txt links to "${u}" which is outside the public base "${expectedPublicBase}"`);
+      break;
+    }
+  }
+  // A stale guide slug in llms.txt is an easy regression: the guide would
+  // 404 for the reader and mislead the retrieval system.
+  for (const g of GUIDES) {
+    if (!llms.includes(`${expectedPublicBase}guides/${g.slug}/`)) {
+      err(`llms.txt does not reference the "${g.slug}" guide`);
+    }
+  }
+}
+
+/* ------------------------------------------------------------- manifest */
+const manifestRaw = read('manifest.webmanifest') || '';
+if (manifestRaw) {
+  let manifest = null;
+  try {
+    manifest = JSON.parse(manifestRaw);
+  } catch (e) {
+    err(`dist/manifest.webmanifest is not valid JSON: ${e.message}`);
+  }
+  if (manifest) {
+    // Icon paths must resolve inside the deployment. A root-absolute
+    // "/icon-512.png" 404s on a project site served from /<repo>/.
+    for (const icon of manifest.icons || []) {
+      const src = String(icon.src || '');
+      if (!src) {
+        err('manifest.webmanifest has an icon with no src');
+      } else if (src.startsWith('/')) {
+        err(
+          `manifest.webmanifest icon src "${src}" is root-absolute — it will 404 when the site is served from "${expectedBase}". Use a relative path.`
+        );
+      } else if (src.startsWith('./')) {
+        const rel = src.replace(/^\.\//, '');
+        if (!exists(rel)) err(`manifest.webmanifest icon "${src}" → dist/${rel} does not exist`);
+      } else {
+        const rel = src.replace(/^\//, '');
+        if (!exists(rel)) err(`manifest.webmanifest icon "${src}" → dist/${rel} does not exist`);
+      }
+    }
+    // start_url / scope must not escape the deployment base.
+    for (const key of ['start_url', 'scope']) {
+      const value = manifest[key];
+      if (typeof value === 'string' && value.startsWith('/') && expectedBase !== '/') {
+        err(
+          `manifest.webmanifest "${key}" is "${value}" — root-absolute paths break a "${expectedBase}" deployment.`
+        );
+      }
+    }
+    if (manifest.id && String(manifest.id).startsWith('/') && expectedBase !== '/') {
+      err(`manifest.webmanifest "id" is "${manifest.id}" — root-absolute ids break a "${expectedBase}" deployment.`);
     }
   }
 }
@@ -207,6 +287,47 @@ for (const file of htmlFiles) {
       err(`${rel}: "${url}" → dist/${target} does not exist`);
     }
   }
+}
+
+/* ------------------------------------------------------------- built JS assets */
+// The React app is bundled, so a root-absolute route inside it
+// (href="/guides/...") is invisible to the HTML link check above but still
+// 404s on a sub-path deployment.
+//
+// Only KNOWN public route prefixes are scanned. Minified bundles contain
+// regex literals and division operators that look like paths ("/$", "/a/"),
+// so scanning every quoted slash-string produces false positives.
+const KNOWN_ROUTE_PREFIXES = [
+  '/guides/',
+  '/assets/',
+  '/sitemap.xml',
+  '/manifest.webmanifest',
+  '/llms.txt',
+];
+
+const assetsDir = path.join(DIST, 'assets');
+if (fs.existsSync(assetsDir)) {
+  let scanned = 0;
+  for (const file of fs.readdirSync(assetsDir)) {
+    if (!file.endsWith('.js')) continue;
+    scanned++;
+    const code = fs.readFileSync(path.join(assetsDir, file), 'utf8');
+    for (const prefix of KNOWN_ROUTE_PREFIXES) {
+      // Match the prefix at the START of a string literal. A base-prefixed
+      // path ("/kissa-01/guides/...") does not match, because the literal
+      // begins with the base, not with a quote followed by "/guides/".
+      const re = new RegExp(`["'\`]${prefix.replace(/\//g, '\\/')}`, 'g');
+      const hit = code.match(re);
+      if (hit) {
+        err(
+          `assets/${file}: bundled route "${prefix}" is root-absolute but the deployment base is "${expectedBase}". ` +
+            `Use import.meta.env.BASE_URL for app routes.`
+        );
+        break;
+      }
+    }
+  }
+  if (scanned) note(`scanned ${scanned} JS bundle(s) for root-absolute routes`);
 }
 
 /* ------------------------------------------------------------- report */

@@ -1,22 +1,184 @@
 /**
  * KISSA-01 · Field Guide content
  * ------------------------------------------------------------------
- * Every number below is either (a) published standard — SCA Golden Cup,
- * Ippodo's usucha/koicha ratios, World Brewer's Cup 4:6 — or (b) read
- * straight out of the live app's brew profiles in src/data/kissaData.ts.
- * Nothing here is invented filler; the point is semantic completeness,
- * because that is what AI Overviews cite.
+ * Every number below is either (a) a published standard or a documented
+ * convention, or (b) read straight out of the live app's brew profiles in
+ * src/data/kissaData.ts. Where published recipes genuinely disagree, the
+ * guide says so and frames the number as a convention rather than a law.
+ *
+ * Each guide carries a `sources` array. It is rendered as a visible
+ * reference list and emitted as schema.org citation markup, because
+ * attributable sourcing is what distinguishes a cited guide from
+ * uncitable filler — both for readers and for AI retrieval systems.
  */
 
-import { SITE_ORIGIN } from './site-config.mjs';
+import { SITE_ORIGIN, PUBLIC_BASE_NO_SLASH } from './site-config.mjs';
 
 export const SITE = {
   name: 'KISSA-01 Studio',
   jpName: '喫茶零壱',
+  /** Scheme + host only — never a path. */
   origin: SITE_ORIGIN,
+  /** Scheme + host + public base path — the prefix every absolute URL shares. */
+  base: PUBLIC_BASE_NO_SLASH,
   tagline: 'Japanese Coffee & Matcha Telemetry Lab',
   updated: '2026-11-28',
   publisher: 'KISSA-01 Studio',
+};
+
+/**
+ * Source catalogue.
+ * ------------------------------------------------------------------
+ * Every entry is a page that was actually fetched and read while writing
+ * the guides. Nothing here is a citation to a document nobody opened.
+ *
+ * `kind` drives how the reference is rendered and how it is described in
+ * schema.org:
+ *   'standard' — a published body of work or governing standard
+ *   'reference' — a canonical reference page for a specific technique
+ *   'recipe'   — a published recipe, treated as ONE shop's convention
+ *   'tool'     — a calculator or interactive tool
+ *   'app'      — a comparable product
+ */
+export const SOURCES = {
+  scaGoldenCup: {
+    label: 'SCA Coffee Standards — Golden Cup',
+    url: 'https://sca.coffee/',
+    kind: 'standard',
+    note: 'The SCA coffee standards body, home of the Golden Cup water and brewing standards referenced throughout these guides.',
+  },
+  scaWater: {
+    label: 'SCA Water Quality Handbook',
+    url: 'https://sca.coffee/research/coffee-standards',
+    kind: 'standard',
+    note: 'Drinking-water quality benchmarks cited when discussing brew-water chemistry.',
+  },
+  baristaHustlePressure: {
+    label: 'Barista Hustle — Pressure & Flow Simulator',
+    url: 'https://www.baristahustle.com/app-pressure-flow/',
+    kind: 'reference',
+    note: 'Interactive puck-resistance, pump-pressure and flow-restriction simulator. The reference for why pressure and flow must be read together and why puck resistance changes during a shot.',
+  },
+  smartEspressoProfiler: {
+    label: 'Smart Espresso Profiler (App Store)',
+    url: 'https://apps.apple.com/us/app/smart-espresso-profiler/id1391707089',
+    kind: 'app',
+    note: 'A real pressure/flow logging app that requires compatible pressure-sensor and scale hardware — the contrast case for a browser-only simulation.',
+  },
+  ratioGiga: {
+    label: 'Coffee to Water Ratio Calculator',
+    url: 'https://www.gigacalculator.com/calculators/coffee-to-water-ratio-calculator.php',
+    kind: 'tool',
+    note: 'Method selection, cup-to-water input and immediate dose/water output.',
+  },
+  ratioRatiocalc: {
+    label: 'Coffee Ratio Calc',
+    url: 'https://coffeeratiocalc.com/',
+    kind: 'tool',
+    note: 'Custom-ratio and strength-adjusted brewing calculator.',
+  },
+  ratioBaristaBetter: {
+    label: 'BaristaBetter — Coffee Ratio Calculator',
+    url: 'https://baristabetter.com/tools/coffee-ratio-calculator/',
+    kind: 'tool',
+    note: 'Weight-versus-volume ratio explanation with unit conversion.',
+  },
+  ratioCalculateNz: {
+    label: 'Coffee to Water Ratio Calculator (calculate.co.nz)',
+    url: 'https://www.calculate.co.nz/coffee-to-water-ratio-calculator.php',
+    kind: 'tool',
+    note: 'Common ratios by brew method used to sanity-check the ratio table.',
+  },
+  blueBottleNelDrip: {
+    label: 'Blue Bottle Coffee — Nel Drip Brew Guide',
+    url: 'https://bluebottlecoffee.com/us/eng/brew-guides/nel-drip',
+    kind: 'recipe',
+    note: '45 g coffee to 185 g water at 175–180 °F, very coarse grind, staged pours, 3:20 total — one shop’s published convention.',
+  },
+  gotaNelDrip: {
+    label: 'Gota Cafe — Nel Drip',
+    url: 'https://gota.cafe/en/recipes/nel-drip',
+    kind: 'recipe',
+    note: 'A published nel-drip recipe set used as a second published convention.',
+  },
+  gotaDaibo: {
+    label: 'Gota Cafe — Neil Drip Daibo',
+    url: 'https://gota.cafe/ja/recipes/nel-drip/nel-drip-daibo',
+    kind: 'recipe',
+    note: '20 g coffee to 200 g water at 85 °C over 4:30 — a much longer, gentler convention.',
+  },
+  gotaFullBody: {
+    label: 'Gota Cafe — Nel Drip Full Body',
+    url: 'https://gota.cafe/ja/recipes/nel-drip/nel-drip-full-body',
+    kind: 'recipe',
+    note: 'Hario-based recipe at 25 g to 375 g (1:15), 95 °C, 3:30.',
+  },
+  cafeBachNelDrip: {
+    label: 'Cafe Bach — Nel Drip Chūshu Tarei',
+    url: 'https://oishii-coffee.com/coffee-ireru/neldrip-chuushuturei-cafebach.html',
+    kind: 'recipe',
+    note: 'Japanese cloth-filter recipe at 24 g to 240 ml, 93 °C, 2:40, medium grind.',
+  },
+  coffeeGuideNelDrip: {
+    label: 'Coffee Guide — Nel Drip Brewing Guide',
+    url: 'https://coffee-guide.jp/en/brewing/nel-drip-coffee-guide',
+    kind: 'reference',
+    note: '20–24 g coffee, 350–400 ml water, 85–90 °C, coarse to medium-coarse grind, with cloth-filter care notes.',
+  },
+  coffeeSketcherNelDrip: {
+    label: 'Coffee Sketcher — Nel Drip: Methods and Concepts',
+    url: 'https://www.coffeesketcher.com/methods-and-concepts/brewing/nel-drip',
+    kind: 'reference',
+    note: 'Notes that nel drip has no governing standard and that published recipes range from roughly 1:4 to 1:15 — the reason these guides frame such numbers as conventions.',
+  },
+  hugoteaMatcha: {
+    label: 'Hugo Tea — Ultimate Matcha Brewing Guide',
+    url: 'https://www.hugotea.com/blogs/tea-learning/ultimate-matcha-brewing-guide',
+    kind: 'reference',
+    note: 'Usucha and koicha ratios, water temperature and whisking technique.',
+  },
+  steadyMatcha: {
+    label: 'Steady Matcha — How to Make Matcha',
+    url: 'https://www.steadymatcha.com/learn/preparation/how-to-make-matcha',
+    kind: 'reference',
+    note: 'Sifting, W-shaped whisking and the standard usucha ratio.',
+  },
+  tasteOfTeaMatcha: {
+    label: 'Taste of Tea — How to Prepare Matcha',
+    url: 'https://tasteoftea.com/blogs/how-to-brew-tea/how-to-prepare-matcha',
+    kind: 'reference',
+    note: 'Koicha preparation and the temperature difference from usucha.',
+  },
+  tealyraMatcha: {
+    label: 'Tealyra — How to Make Matcha Tea',
+    url: 'https://www.tealyra.co.uk/blog/how-to-make-matcha-tea/',
+    kind: 'reference',
+    note: 'Scoop-weight and temperature guidance, including the variance in grams per scoop.',
+  },
+  matchaByronBay: {
+    label: 'Matcha by Byron Bay — How to Prepare Ceremonial Matcha',
+    url: 'https://matchabyronbay.com/blogs/journal/how-to-prepare-ceremonial-matcha',
+    kind: 'reference',
+    note: 'Ceremonial-grade preparation, including the smaller scoop used for koicha.',
+  },
+  brewCompass: {
+    label: 'Brew Compass Tools',
+    url: 'https://brewcompass.net/tools/',
+    kind: 'app',
+    note: 'A comparable toolkit combining ratio calculation, flavor diagnosis, shot-video analysis and water checks.',
+  },
+  brewio: {
+    label: 'Brewio',
+    url: 'https://brewio.app/',
+    kind: 'app',
+    note: 'A comparable app combining brew logging, method-specific timers, ratio calculation and taste journals.',
+  },
+  brewingGuideFlavor: {
+    label: 'brewing.guide — Flavor to Fix',
+    url: 'https://brewing.guide/flavor',
+    kind: 'app',
+    note: 'An interactive tool that returns one suggested adjustment from method, taste, grind, dose, ratio and temperature.',
+  },
 };
 
 export const GUIDES = [
@@ -37,7 +199,7 @@ export const GUIDES = [
       'pre-infusion espresso',
     ],
     summary:
-      'An espresso pressure curve plots pump pressure in bar against time; a flow curve plots water leaving the group head in millilitres per second against the same axis. Read together they tell you what the machine did to the puck. A flat 9-bar plateau with steady flow is a normal shot. A pressure spike above 11 bar is channelling. Flow that stalls near zero after bloom is a clog; flow that runs away above 3 ml/s in the first five seconds is a puck too coarse or a badly tamped seal.',
+      'An espresso pressure curve plots pump pressure in bar against time; a flow curve plots water leaving the group head in millilitres per second against the same axis. Read together they tell you what the machine did to the puck. A flat plateau near 9 bar with steady flow is a normal shot on a modern machine. A pressure spike means the puck is unusually restrictive — grind too fine, tamped unevenly, or an overfilled basket — and it is a distinct fault from channelling, which shows up as unstable flow rather than high pressure. Flow that stalls near zero after the puck saturates points to a clog; flow that runs away in the first few seconds points to a puck that is too coarse or a badly sealed bed.',
     sections: [
       {
         h2: 'Pressure curve and flow curve: what each axis means',
@@ -160,11 +322,11 @@ export const GUIDES = [
       },
       {
         q: 'What is a normal flow rate for espresso?',
-        a: 'Roughly 1 to 3 millilitres per second for most shots. The first second is usually lower while the puck saturates. Above 3.5 ml/s from the very start the grind is too coarse or the puck has a channel; below 1 ml/s at three seconds the grind is too fine.',
+        a: 'Most shots sit somewhere around 1 to 3 millilitres per second on a modern pump machine, but there is no single universal figure: dose, basket size, grind and machine all move it, and a lever or manual machine runs at a different flow for the same recipe. Treat the number as a baseline to compare against your own shots rather than a standard to pass. The first second is usually lower while the puck saturates. Flow that is clearly high from the very start suggests a grind that is too coarse or a puck with a channel; flow that is very low a few seconds in suggests the grind is too fine.',
       },
       {
         q: 'How do I read an espresso extraction curve?',
-        a: 'Plot time on the x-axis and both bar and millilitres per second on the y-axes, then look for three things: flow reaching 1 to 2 ml/s early, pressure staying under roughly 11 bar, and no sudden drop to zero before cut-off. KISSA-01 draws both curves on one card with two annotated landmarks per profile.',
+        a: 'Plot time on the x-axis and both bar and millilitres per second on the y-axes, then look for three things: flow that rises promptly, pressure that stays within what your machine can hold without spiking, and no sudden drop to zero before cut-off. KISSA-01 draws both curves on one card with two annotated landmarks per profile.',
       },
       {
         q: 'What pressure should espresso be at?',
@@ -172,11 +334,11 @@ export const GUIDES = [
       },
       {
         q: 'Why does my espresso pressure spike?',
-        a: 'A spike above about 11 bar usually means the puck is too restrictive — grind too fine, tamped unevenly, or an overfilled basket. Grind coarser in small steps and make sure the bed is level before changing anything else.',
+        a: 'A pressure spike means the puck is too restrictive for the pump to push through at the machine\u2019s set pressure — grind too fine, tamped unevenly, or an overfilled basket. Grind coarser in small steps and make sure the bed is level before changing anything else. Note that a spike is not the same as channelling: channelling shows up as erratic or uneven flow, often with the shot gushing faster in one channel.',
       },
       {
         q: 'Does KISSA-01 need a Bluetooth coffee scale?',
-        a: 'No. The demo equipment mode simulates a connected scale, grinder and dripper, so every curve, dial and readout works without hardware. A real scale can be connected when you have one.',
+        a: 'No. Every curve, dial and readout is generated by a built-in simulation of the shot, so the console works with no hardware at all. KISSA-01 can also pair with a Bluetooth scale over Web Bluetooth, but the pairing step alone does not yet stream weight values, so the gram readout you see comes from the simulation rather than from your hardware.',
       },
     ],
     howTo: {
@@ -192,11 +354,11 @@ export const GUIDES = [
         },
         {
           name: 'Correct the flow first',
-          text: 'If flow is under 1 ml/s at three seconds, grind coarser. If flow exceeds 3.5 ml/s from the start, grind finer. Change the grind only.',
+          text: 'Compare the early flow against your own previous shots. If it is much lower, grind coarser; if it is much higher, grind finer. Change the grind only.',
         },
         {
           name: 'Then correct the pressure',
-          text: 'If pressure climbed above 11 bar, lengthen the pre-infusion or grind coarser until the peak sits under that line.',
+          text: 'If the pressure spiked rather than holding steady, the puck was over-restrictive. Lengthen the pre-infusion or grind coarser until the peak sits under what the machine delivers on an easy shot.',
         },
         {
           name: 'Re-pull and compare',
@@ -204,6 +366,12 @@ export const GUIDES = [
         },
       ],
     },
+    sources: [
+      SOURCES.scaGoldenCup,
+      SOURCES.baristaHustlePressure,
+      SOURCES.smartEspressoProfiler,
+      SOURCES.brewCompass,
+    ],
     related: ['coffee-to-water-ratio', 'pour-over-bloom-and-pours', 'kissaten-brew-methods'],
   },
 
@@ -225,7 +393,7 @@ export const GUIDES = [
       'cold brew ratio',
     ],
     summary:
-      'Coffee-to-water ratio is written coffee first: 1:16 means one gram of dry coffee to sixteen grams of water. The Specialty Coffee Association Golden Cup standard sits at 55 grams of coffee per litre of water, plus or minus 10 percent, which is 1:16.7 to 1:20. Filter coffee normally lands between 1:14 and 1:18; espresso runs 1:2 to 1:3; cold brew concentrate runs 1:4 to 1:8.',
+      'Coffee-to-water ratio is written coffee first: 1:16 means one gram of dry coffee to sixteen grams of water. The Specialty Coffee Association Golden Cup standard sits at 55 grams of coffee per litre of water, plus or minus 10 percent, which is roughly 1:16.5 to 1:20. Filter coffee commonly lands between 1:14 and 1:18; espresso runs 1:2 to 1:3; cold brew concentrate runs 1:4 to 1:8. Treat each as the middle of a band rather than a single correct number.',
     sections: [
       {
         h2: 'The ratio table, by brew method',
@@ -278,7 +446,7 @@ export const GUIDES = [
         blocks: [
           {
             t: 'p',
-            text: 'The Specialty Coffee Association Golden Cup Standard targets 55 grams of coffee per litre of water, within plus or minus 10 percent. That works out to roughly 1:16.7 through 1:20.',
+            text: 'The Specialty Coffee Association Golden Cup Standard targets 55 grams of coffee per litre of water, within plus or minus 10 percent. That works out to roughly 1:16.5 through 1:20.',
           },
           {
             t: 'table',
@@ -320,7 +488,7 @@ export const GUIDES = [
           },
           {
             t: 'p',
-            text: 'One level tablespoon of ground coffee is roughly 10 to 12 grams. Two tablespoons per six-ounce cup is the standard starting point for drip.',
+            text: 'One level tablespoon of ground coffee is roughly 5 to 6 grams — less than you might expect, because ground coffee is bulky. A level tablespoon of whole beans is closer to 9 to 10 grams. Two tablespoons of ground coffee lands near 10 to 12 grams, which is roughly the dose for a six-ounce cup at a 1:16 ratio.',
           },
         ],
       },
@@ -333,7 +501,7 @@ export const GUIDES = [
           },
           {
             t: 'p',
-            text: 'KISSA-01 has a live ratio dial: set the dose and the ratio, and it shows the water target in grams alongside the timing dial, with the bloom computed from the dose at two to three times the coffee mass.',
+            text: 'KISSA-01 has a live ratio dial: set the dose and the ratio, and the curve card shows the resulting water target in grams next to the timing dial. Bloom timing is set separately on the bloom arc, so you can hold a recipe constant while you sweep the ratio and watch the numbers move.',
           },
         ],
       },
@@ -341,15 +509,15 @@ export const GUIDES = [
     faq: [
       {
         q: 'What is the best coffee to water ratio?',
-        a: 'For most filter coffee, 1:16 is the best starting point. The Specialty Coffee Association Golden Cup band runs from about 1:16.7 to 1:20, and 1:16 sits just above it. For espresso the answer is 1:2, and for cold brew concentrate 1:4 to 1:8.',
+        a: 'For filter coffee, 1:16 is a good starting point because it sits just on the strong side of the Specialty Coffee Association Golden Cup band of roughly 1:16.5 to 1:20, which many people find a little light. For espresso, 1:2 is the common starting point, and for cold brew concentrate 1:4 to 1:8.',
       },
       {
         q: 'How much coffee per cup?',
-        a: 'About two level tablespoons, roughly 12 grams, per six-ounce cup. That works out to roughly a 1:15 ratio. If you are using a scale, 12 g of coffee to 180 g of water is the equivalent.',
+        a: 'About two level tablespoons of ground coffee, which is roughly 10 to 12 grams, per six-ounce cup of water. That works out to around a 1:16 ratio. Spoon measures are inconsistent, so if you have a scale, 12 g of coffee to 190 g of water is the equivalent.',
       },
       {
         q: 'How many tablespoons of coffee per cup?',
-        a: 'Two level tablespoons per six-ounce cup of water. One level tablespoon of ground coffee is about 10 to 12 grams, so two tablespoons is roughly 20 to 24 grams for a stronger brew and one and a half is closer to the 1:16 standard.',
+        a: 'Two level tablespoons of ground coffee per six-ounce cup of water. One level tablespoon of ground coffee is roughly 5 to 6 grams, so two tablespoons is about 10 to 12 grams. The confusion comes from whole beans: a tablespoon of whole beans is nearer 9 to 10 grams. Weighing is worth the small effort here — the same spoon measure can swing a brew by several grams.',
       },
       {
         q: 'What is the golden ratio for coffee?',
@@ -357,14 +525,21 @@ export const GUIDES = [
       },
       {
         q: 'What ratio should I use for pour over?',
-        a: 'Start at 1:16. Use 1:15 for a fuller body, 1:17 to 1:18 for a lighter, more floral cup. The KISSA-01 pour-over profile uses a 1:16 style ratio with a 12-second bloom at 86 degrees Celsius for the Kyoto nel drip method.',
+        a: 'Start at 1:16. Use 1:15 for a fuller body, 1:17 to 1:18 for a lighter, more floral cup. The KISSA-01 Kyoto Nel Drip profile is a deliberately different convention: 22 g of coffee at 1:7.3, a 12-second bloom and 86 °C water over 45 seconds, which is the low-pressure cloth-filter style rather than a standard pour-over ratio.',
       },
       {
         q: 'What is a 1:2 espresso ratio?',
-        a: 'A 1:2 espresso ratio means twice as much liquid in the cup as dry coffee by weight. Eighteen grams of coffee should give 36 grams of espresso. It is the modern standard and gives roughly a 9 percent total dissolved solids concentration.',
+        a: 'A 1:2 espresso ratio means twice as much liquid in the cup as dry coffee by weight. Eighteen grams of coffee should give 36 grams of espresso. It is the most common modern ratio. The resulting strength depends on how much of the coffee you actually extracted — around 20 percent extraction yield at that ratio lands near 10 percent total dissolved solids, but a poor shot can land several points below that.',
       },
     ],
     howTo: null,
+    sources: [
+      SOURCES.scaGoldenCup,
+      SOURCES.ratioGiga,
+      SOURCES.ratioRatiocalc,
+      SOURCES.ratioBaristaBetter,
+      SOURCES.ratioCalculateNz,
+    ],
     related: ['espresso-pressure-flow-curve', 'pour-over-bloom-and-pours', 'matcha-usucha-koicha-ratio'],
   },
 
@@ -434,7 +609,7 @@ export const GUIDES = [
           },
           {
             t: 'p',
-            text: 'The World Brewer’s Cup 4:6 method popularised by Tetsu Kasuya applies the same logic with more pours: four equal pours of 100 g at 30-second intervals after a 30-second bloom. It is more precise and more forgiving at high ratios.',
+            text: 'The World Brewer’s Cup 4:6 method popularised by Tetsu Kasuya applies the same logic with more pours. His 2016 winning recipe used 20 g of coffee and 300 g of water at 92 °C with a coarse grind, split into five pours of 60 g at 45-second intervals: a 50 g bloom, then 70 g, then three 60 g pours, finishing at 3:30. The name comes from splitting the water 40/60 — the first two pours set acidity and sweetness, the last pours set strength.',
           },
         ],
       },
@@ -443,21 +618,21 @@ export const GUIDES = [
         blocks: [
           {
             t: 'p',
-            text: 'While you pour, watch the flow rate. It is the most direct read on whether the bed is behaving, and it is the number the KISSA-01 curve card plots.',
+            text: 'While you pour, watch the flow rate. It is the most direct read on whether the bed is behaving, and it is the number the KISSA-01 curve card plots. There is no universal millilitre-per-second figure — a paper filter, a cloth filter and a different dose each run differently — so read it as a change against your own last brew rather than against a fixed threshold.',
           },
           {
             t: 'table',
             head: ['Flow reading', 'What it means', 'Action'],
             rows: [
-              ['Below 2 ml/s mid-pour', 'Bed is clogged or too fine', 'Grind coarser, or pour gentler'],
-              ['Above 10 ml/s mid-pour', 'Water is bypassing the bed — a channel', 'Stir gently, grind finer, level the bed'],
-              ['Steady 4–8 ml/s', 'Healthy extraction', 'Leave it alone'],
+              ['Far below your usual rate', 'Bed is clogged or too fine', 'Grind coarser, or pour gentler'],
+              ['Far above your usual rate', 'Water is bypassing the bed — a channel', 'Stir gently, grind finer, level the bed'],
+              ['Steady and repeatable', 'Healthy extraction', 'Leave it alone'],
               ['Flow stops before the target', 'Blocked filter or fines', 'Grind coarser, check the filter'],
             ],
           },
           {
             t: 'p',
-            text: 'The Kyoto nel drip reference in KISSA-01 sits between 3.6 and 9.6 ml/s with a peak of 9.6 ml/s, under a very low 1.2 to 1.8 bar of pressure. That is the signature of a flannel cloth filter, which resists far less than paper and lets the bed settle gently.',
+            text: 'The Kyoto nel drip reference in KISSA-01 runs from 1.8 ml/s up to a peak of 9.6 ml/s, under a very low 0.6 to 1.8 bar of pressure. That is the signature of a flannel cloth filter, which resists far less than paper and lets the bed settle gently.',
           },
         ],
       },
@@ -494,7 +669,7 @@ export const GUIDES = [
           },
           {
             t: 'p',
-            text: 'Run the schedule in the KISSA-01 timing dial, which computes the bloom water from the dose and calls each pour against the target total.',
+            text: 'Run the schedule against the KISSA-01 timing dial, which holds the total brew time, the bloom timer and the temperature dial in one view. Set your own dose and ratio and the curve card shows the resulting water target in grams; the pour timings themselves are yours to run.',
           },
         ],
       },
@@ -502,7 +677,7 @@ export const GUIDES = [
     faq: [
       {
         q: 'How long should the coffee bloom?',
-        a: 'Thirty to forty-five seconds is standard, using two to three times the coffee mass in water. Longer for very fresh coffee, shorter for older beans or lighter roasts.',
+        a: 'Thirty to forty-five seconds is the most common starting point, using two to three times the coffee mass in water. Longer for very fresh coffee, shorter for older beans or lighter roasts.',
       },
       {
         q: 'How much water for the bloom?',
@@ -514,7 +689,7 @@ export const GUIDES = [
       },
       {
         q: 'What is the 4:6 method?',
-        a: 'A pour-over method popularised by Tetsu Kasuya after his 2016 World Brewer’s Cup win. It uses four equal pours of 100 g at 30-second intervals after a 30-second bloom, on a 20 g dose at 1:15.',
+        a: 'A pour-over method popularised by Tetsu Kasuya after his 2016 World Brewer’s Cup win. His winning recipe was 20 g of coffee and 300 g of water at 92 °C with a coarse grind, poured as five 60 g pours at 45-second intervals over 3:30. The “4:6” refers to splitting the water 40/60: the first 40% sets acidity and sweetness, the remaining 60% sets strength. Most brewers use equal pours for simplicity, so you will often see it described as four or six pours depending on how the back half is divided.',
       },
       {
         q: 'Why is my pour over flowing too fast?',
@@ -522,7 +697,7 @@ export const GUIDES = [
       },
       {
         q: 'What flow rate should a pour over have?',
-        a: 'Roughly 4 to 8 ml/s during a main pour. The Kyoto nel drip profile in KISSA-01 peaks at 9.6 ml/s under a flannel filter at very low pressure, which is why cloth filters tolerate faster flow than paper.',
+        a: 'There is no single right figure, because the rate depends on your brewer, dose and filter. The useful test is whether it is repeatable: brew the same recipe twice and compare. The Kyoto nel drip profile in KISSA-01 peaks at 9.6 ml/s under a flannel filter at very low pressure, which is why cloth filters tolerate faster flow than paper.',
       },
     ],
     howTo: {
@@ -554,6 +729,13 @@ export const GUIDES = [
         },
       ],
     },
+    sources: [
+      SOURCES.scaGoldenCup,
+      SOURCES.blueBottleNelDrip,
+      SOURCES.gotaNelDrip,
+      SOURCES.coffeeGuideNelDrip,
+      SOURCES.coffeeSketcherNelDrip,
+    ],
     related: ['coffee-to-water-ratio', 'espresso-pressure-flow-curve', 'kissaten-brew-methods'],
   },
 
@@ -575,7 +757,7 @@ export const GUIDES = [
       'koicha ratio',
     ],
     summary:
-      'Usucha, the everyday thin tea, is 2 grams of matcha to 60 to 80 ml of water at 70 to 80 degrees Celsius, whisked briskly for 15 to 20 seconds. Koicha, the ceremonial thick tea, is 3 to 4 grams to only 30 to 40 ml of water at around 70 degrees, kneaded slowly with no foam. A matcha latte is 2 to 3 grams whisked into 40 to 50 ml of water, then topped with 150 to 200 ml of milk.',
+      'Usucha, the everyday thin tea, is 2 grams of matcha to 60 to 80 ml of water at 70 to 80 degrees Celsius, whisked briskly for 15 to 20 seconds. Koicha, the ceremonial thick tea, is 3 to 4 grams to only 30 to 40 ml of water at roughly 70 to 75 degrees, kneaded slowly with no foam. A matcha latte is 2 to 3 grams whisked into 40 to 50 ml of water, then topped with 150 to 200 ml of milk.',
     sections: [
       {
         h2: 'Usucha, koicha and latte at a glance',
@@ -608,11 +790,11 @@ export const GUIDES = [
             t: 'table',
             head: ['Water temperature', 'What happens', 'Use for'],
             rows: [
-              ['95 °C and above', 'Bitter and astringent, leaf scorched', 'Nothing — this is the mistake'],
+              ['95 °C and above', 'Bitter and astringent, leaf scorched', 'Avoid for plain matcha'],
               ['85–90 °C', 'Robust, works for roasted teas', 'Hojicha, roasted hojicha latte'],
               ['75–80 °C', 'Sweet, creamy, aromatic', 'Usucha, matcha latte'],
               ['70–75 °C', 'Restrained, deep umami', 'Koicha, ceremonial grade'],
-              ['60 °C and below', 'Thin, watery, poorly dispersed', 'Cold brew, iced matcha concentrate'],
+              ['60 °C and below', 'Thin, watery, poorly dispersed', 'Iced matcha concentrate'],
             ],
           },
           {
@@ -708,7 +890,7 @@ export const GUIDES = [
       },
       {
         q: 'How much matcha do I use per cup?',
-        a: 'Two grams, about one level teaspoon, for a standard thin usucha bowl. Four grams for a ceremonial koicha. Two and a half to three grams for a latte.',
+        a: 'Two grams for a standard thin usucha bowl. Four grams for a ceremonial koicha. Two and a half to three grams for a latte. A level teaspoon is a rough stand-in for roughly 2 g, but matcha packs down and a heaped spoon can be nearly double, so weigh it if the bitterness matters to you.',
       },
       {
         q: 'How long should I whisk matcha?',
@@ -740,6 +922,13 @@ export const GUIDES = [
         },
       ],
     },
+    sources: [
+      SOURCES.hugoteaMatcha,
+      SOURCES.steadyMatcha,
+      SOURCES.tasteOfTeaMatcha,
+      SOURCES.tealyraMatcha,
+      SOURCES.matchaByronBay,
+    ],
     related: ['coffee-to-water-ratio', 'kissaten-brew-methods'],
   },
 
@@ -761,14 +950,14 @@ export const GUIDES = [
       'kissaten brewing',
     ],
     summary:
-      'A kissaten is a Japanese neighbourhood coffee shop, and its methods are deliberately gentler than Western ones. Nel drip uses a flannel cloth filter that lets the bed settle under barely one bar of pressure. Siphon brewing immerses the grounds and then draws the finished coffee through a vacuum. Spring levers pull at six to nine bar and then decline. Hojicha lattes are folded into microfoam at 65 degrees. All four trade extraction speed for clarity and sweetness.',
+      'A kissaten is a Japanese neighbourhood coffee shop, and its house methods tend to be gentler than the Western specialty default. Nel drip uses a flannel cloth filter that lets the bed settle under barely one bar of pressure. Siphon brewing immerses the grounds and then draws the finished coffee through a vacuum. Spring levers pull hard at the start and then decline. Hojicha lattes are folded into microfoam at around 65 °C. All four trade extraction speed for clarity and sweetness — though the published recipes behind them vary far more than the stereotype suggests.',
     sections: [
       {
         h2: 'What makes kissaten coffee different',
         blocks: [
           {
             t: 'p',
-            text: 'Western specialty coffee chases speed and intensity: nine bar, high flow, thirty seconds, maximum extraction. Kissaten brewing deliberately gives that back. Lower pressure, longer contact time, softer temperatures and cloth filtration all produce a cup that is less acidic and more about sweetness and body than about intensity.',
+            text: 'Western specialty coffee often chases speed and intensity: nine bar, high flow, thirty seconds, maximum extraction. Kissaten brewing tends to give some of that back. Lower pressure, longer contact time, softer temperatures and cloth filtration all push a cup toward sweetness and body rather than intensity. The distinction is a tendency, not a rule — there are fast, sharp kissaten pours and slow, gentle specialty brews alike.',
           },
           {
             t: 'table',
@@ -776,9 +965,9 @@ export const GUIDES = [
             rows: [
               ['Filter', 'Paper', 'Flannel cloth (ネル)'],
               ['Pressure', 'Gravity, near 0 bar', 'Still near-gravity, but with cloth drag'],
-              ['Extraction speed', 'Fast, 2:30–3:30', 'Slow, 1:30–2:30'],
-              ['Water temperature', '92–96 °C', '85–90 °C'],
-              ['Ratio', '1:15–1:17', 'Closer to 1:8–1:12 by poured water'],
+              ['Extraction speed', 'Often 2:30–3:30', 'Often 3:00–4:30'],
+              ['Water temperature', 'Often 92–96 °C', 'Often 85–93 °C'],
+              ['Ratio', 'Often 1:15–1:17', 'Published recipes span roughly 1:4 to 1:15'],
               ['Flavour target', 'Clarity, acidity, fruit', 'Sweetness, body, low acidity'],
             ],
           },
@@ -793,11 +982,11 @@ export const GUIDES = [
         blocks: [
           {
             t: 'p',
-            text: 'The signature method. A linen or cotton flannel cloth sits in a metal frame, the grounds are poured in, and hot water is worked through with a slow continuous pour. The cloth resists less than paper, so the bed settles evenly and the drawdown is calm.',
+            text: 'A signature method. A linen or cotton flannel cloth sits in a metal frame, the grounds are poured in, and hot water is worked through with a slow pour. The cloth resists less than paper, so the bed settles evenly and the drawdown is calm. There is no single canonical nel drip recipe — published versions range from roughly 1:4 to 1:15 by weight, with total times from about 2:40 to 4:30 — so treat any one figure as one shop’s convention rather than the method’s definition.',
           },
           {
             t: 'p',
-            text: 'The KISSA-01 Kyoto Nel Drip profile uses 22 g of coffee at a 1:7.3 ratio to 160 ml of output at 86 °C, with a 12-second pre-bloom. Its flow curve peaks at 9.6 ml/s under 1.2 to 1.8 bar — an order of magnitude less pressure than an espresso shot, which is exactly why the cup tastes the way it does.',
+            text: 'The KISSA-01 Kyoto Nel Drip profile uses 22 g of coffee at a 1:7.3 ratio to 160 ml of output at 86 °C, with a 12-second pre-bloom. Its flow curve peaks at 9.6 ml/s under 0.6 to 1.8 bar — several times less pressure than an espresso shot, and a very different ratio from a standard pour-over, which is why the cup tastes the way it does.',
           },
           {
             t: 'p',
@@ -814,7 +1003,7 @@ export const GUIDES = [
           },
           {
             t: 'p',
-            text: 'Because the grounds are fully immersed, the extraction is more complete and more uniform than any pour-over, but the cup is rounded and less transparent. The KISSA-01 Kyoto Syphon Vacuum profile runs 20 g at a 1:11 ratio to 220 ml at 91 °C over 50 seconds, and the flow curve shows the signature vacuum drawdown spiking to 17.5 ml/s before the chamber empties.',
+            text: 'Because the grounds are fully immersed, extraction tends to be more complete and more even than a pour-over — though the cup is rounder and less transparent than a filtered one. The KISSA-01 Kyoto Syphon Vacuum profile runs 20 g at a 1:11 ratio to 220 ml at 91 °C over 50 seconds, and the flow curve shows the signature vacuum drawdown spiking to 17.5 ml/s before the chamber empties.',
           },
           {
             t: 'p',
@@ -903,6 +1092,14 @@ export const GUIDES = [
       },
     ],
     howTo: null,
+    sources: [
+      SOURCES.blueBottleNelDrip,
+      SOURCES.gotaDaibo,
+      SOURCES.gotaFullBody,
+      SOURCES.cafeBachNelDrip,
+      SOURCES.coffeeGuideNelDrip,
+      SOURCES.coffeeSketcherNelDrip,
+    ],
     related: ['pour-over-bloom-and-pours', 'espresso-pressure-flow-curve', 'matcha-usucha-koicha-ratio'],
   },
 ];

@@ -42,6 +42,7 @@ jobs:
         run: |
           test -f dist/sitemap.xml
           test -f dist/robots.txt
+          test -f dist/llms.txt
           test -f dist/guides/index.html
           node -e "
             const fs=require('fs');
@@ -51,9 +52,14 @@ jobs:
             for (const f of fs.readdirSync('dist/guides')) {
               if(!fs.statSync('dist/guides/'+f).isDirectory()) continue;
               const h=fs.readFileSync('dist/guides/'+f+'/index.html','utf8');
+              let citations=0;
               for (const m of h.matchAll(/<script type=\"application\/ld\+json\">([\s\S]*?)<\/script>/g)) {
-                JSON.parse(m[1]);
+                const o=JSON.parse(m[1]);
+                const art=(o['@graph']||[]).find(x=>x['@type']==='Article');
+                if(art && art.citation) citations=art.citation.length;
               }
+              if(!citations) { console.error('guide '+f+' has no schema.org citations'); process.exit(1); }
+              if(!h.includes('Sources and references')) { console.error('guide '+f+' has no visible source list'); process.exit(1); }
             }
-            console.log('sitemap 7 urls + all guide JSON-LD parse OK');
+            console.log('sitemap 7 urls + guide JSON-LD parses + every guide carries citations OK');
           "

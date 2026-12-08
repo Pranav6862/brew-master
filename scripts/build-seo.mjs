@@ -117,6 +117,21 @@ details p{margin:10px 0 0 26px;font-size:15px;color:#4C524E}
 .author{margin:40px 0 0;padding-top:22px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
 .author b{color:var(--ink)}
 .updated{font-size:12px;color:#8A877E;margin-top:6px}
+.sources{margin:38px 0 0;padding-top:22px;border-top:1px solid var(--line)}
+.sources-intro{font-size:14.5px;color:#4C524E;margin:0 0 16px}
+.sources-list{margin:0;padding:0;list-style:none;counter-reset:src}
+.sources-list li{counter-increment:src;position:relative;padding:14px 16px 14px 44px;background:#fff;
+ border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+.sources-list li::before{content:counter(src);position:absolute;left:14px;top:13px;width:20px;height:20px;
+ border-radius:50%;background:#F2F1EB;color:var(--verm);font-size:11.5px;font-weight:700;
+ display:flex;align-items:center;justify-content:center}
+.sources-list a{font-weight:600;font-size:14.5px;text-decoration:none;border-bottom:1px solid rgba(194,80,60,.35)}
+.sources-list a:hover{border-bottom-color:var(--verm)}
+.sources-list .kind{display:inline-block;margin-left:8px;font-size:10px;letter-spacing:.1em;
+ text-transform:uppercase;color:var(--sage);background:#F4F6F3;border:1px solid var(--line);
+ border-radius:999px;padding:2px 8px;vertical-align:2px}
+.sources-list p{margin:6px 0 0;font-size:13.5px;color:var(--muted)}
+.sources-note{margin:14px 0 0;font-size:13px;color:#8A877E}
 footer.site{margin-top:56px;border-top:1px solid var(--line);padding:28px 0 60px;font-size:13px;color:var(--muted)}
 footer.site a{color:var(--muted);text-decoration:none;margin-right:18px}
 footer.site a:hover{color:var(--verm)}
@@ -129,7 +144,7 @@ footer.site a:hover{color:var(--verm)}
 @media (max-width:600px){.wrap{padding:0 18px}h2.sec{font-size:20px}}
 `;
 
-const BRAND_SVG = `<img src="/favicon.svg" width="34" height="34" alt="" style="width:34px;height:34px;flex:none;display:block">`;
+const BRAND_SVG = `<img src="${BASE_PATH}favicon.svg" width="34" height="34" alt="" style="width:34px;height:34px;flex:none;display:block">`;
 
 function pageShell({ title, description, canonical, jsonLd, body, ogType = 'article' }) {
   return `<!doctype html>
@@ -141,20 +156,20 @@ function pageShell({ title, description, canonical, jsonLd, body, ogType = 'arti
 <meta name="description" content="${esc(description)}">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <link rel="canonical" href="${canonical}">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<link rel="icon" type="image/svg+xml" href="${BASE_PATH}favicon.svg">
+<link rel="manifest" href="${BASE_PATH}manifest.webmanifest">
+<link rel="sitemap" type="application/xml" href="${BASE_PATH}sitemap.xml">
 <meta property="og:type" content="${ogType}">
 <meta property="og:site_name" content="${esc(SITE.name)}">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${canonical}">
-<meta property="og:image" content="${SITE.origin}/og-card.png">
+<meta property="og:image" content="${SITE.base}/og-card.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(description)}">
-<meta name="twitter:image" content="${SITE.origin}/og-card.png">
+<meta name="twitter:image" content="${SITE.base}/og-card.png">
 <meta name="theme-color" content="${SAGE}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -164,13 +179,14 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="/">${BRAND_SVG}<span><b>KISSA-01</b><span>喫茶零壱 · Field Guide</span></span></a>
-  <nav class="guide"><a href="/">App</a><a href="/guides/">All guides</a></nav>
+  <a class="brand" href="${BASE_PATH}">${BRAND_SVG}<span><b>KISSA-01</b><span>喫茶零壱 · Field Guide</span></span></a>
+  <nav class="guide"><a href="${BASE_PATH}">App</a><a href="${BASE_PATH}guides/">All guides</a></nav>
 </div></header>
 <main>${body}</main>
 <footer class="site"><div class="wrap">
-  <a href="/">KISSA-01 Studio</a><a href="/guides/">Field Guide</a>
-  <a href="/sitemap.xml">Sitemap</a>
+  <a href="${BASE_PATH}">KISSA-01 Studio</a><a href="${BASE_PATH}guides/">Field Guide</a>
+  <a href="${BASE_PATH}sitemap.xml">Sitemap</a>
+  <a href="${BASE_PATH}llms.txt">llms.txt</a>
   <div style="margin-top:10px">© ${new Date().getFullYear()} ${esc(SITE.name)} · ${esc(SITE.jpName)}</div>
 </div></footer>
 </body>
@@ -183,9 +199,29 @@ function guideBody(g) {
     .filter(Boolean)
     .map(
       (r) =>
-        `<a href="/guides/${r.slug}/"><b>${esc(r.title)}</b><span>${esc(r.jpTitle)}</span></a>`
+        `<a href="${BASE_PATH}guides/${r.slug}/"><b>${esc(r.title)}</b><span>${esc(r.jpTitle)}</span></a>`
     )
     .join('');
+
+  const sources = g.sources || [];
+  const sourcesHtml = sources.length
+    ? `<section class="sources">
+      <h2 class="sec">Sources and references</h2>
+      <p class="sources-intro">Every figure in this guide is either a published standard, a published recipe treated as one shop's convention, or read directly from the KISSA-01 brew profiles. The list below is what it was checked against.</p>
+      <ol class="sources-list">
+        ${sources
+          .map(
+            (s) => `<li>
+          <a href="${esc(s.url)}" rel="nofollow noopener external" target="_blank">${esc(s.label)}</a>
+          <span class="kind">${esc(s.kind)}</span>
+          <p>${esc(s.note)}</p>
+        </li>`
+          )
+          .join('\n        ')}
+      </ol>
+      <p class="sources-note">Recipes are attributed as conventions rather than standards, because published recipes for the same method often disagree — and where they do, this guide says so.</p>
+    </section>`
+    : '';
 
   const faqHtml = g.faq
     .map(
@@ -223,10 +259,12 @@ function guideBody(g) {
     <div class="cta">
       <h2>Put it into practice</h2>
       <p>Open the KISSA-01 telemetry console and dial the same numbers live — pressure and flow curves, a timing dial and a ratio dial, all running in your browser with no account and no hardware.</p>
-      <a href="/">Open KISSA-01 Studio</a>
+      <a href="${BASE_PATH}">Open KISSA-01 Studio</a>
     </div>
 
     ${related ? `<section><h2 class="sec">Related guides</h2><div class="related">${related}</div></section>` : ''}
+
+    ${sourcesHtml}
 
     <div class="author">
       <b>Written by the ${esc(SITE.name)} bench</b> — an independent, anonymous studio publishing free tools and field guides for Japanese coffee and matcha brewing. Every figure quoted here is either a published standard or read directly from the KISSA-01 brew profiles.
@@ -237,7 +275,7 @@ function guideBody(g) {
 }
 
 function guideJsonLd(g) {
-  const url = `${SITE.origin}/guides/${g.slug}/`;
+  const url = `${SITE.base}/guides/${g.slug}/`;
   const graph = [
     {
       '@type': 'WebPage',
@@ -245,12 +283,12 @@ function guideJsonLd(g) {
       url,
       name: g.title,
       description: g.description,
-      isPartOf: { '@id': `${SITE.origin}/` },
+      isPartOf: { '@id': `${SITE.base}/` },
       breadcrumb: { '@id': `${url}#breadcrumb` },
       datePublished: g.datePublished || SITE.updated,
       dateModified: g.dateModified || SITE.updated,
       inLanguage: ['en', 'ja'],
-      publisher: { '@id': `${SITE.origin}/#organization` },
+      publisher: { '@id': `${SITE.base}/#organization` },
       mainEntity: { '@id': `${url}#article` },
     },
     {
@@ -263,18 +301,30 @@ function guideJsonLd(g) {
       dateModified: g.dateModified || SITE.updated,
       inLanguage: ['en', 'ja'],
       keywords: g.keywords.join(', '),
-      author: { '@id': `${SITE.origin}/#organization` },
-      publisher: { '@id': `${SITE.origin}/#organization` },
-      image: `${SITE.origin}/og-card.png`,
+      author: { '@id': `${SITE.base}/#organization` },
+      publisher: { '@id': `${SITE.base}/#organization` },
+      image: `${SITE.base}/og-card.png`,
       isPartOf: { '@id': url },
       mainEntityOfPage: { '@id': `${url}#webpage` },
+      // Attributable sourcing — the references the guide was checked
+      // against, exposed as schema.org citation nodes.
+      ...(g.sources?.length
+        ? {
+            citation: g.sources.map((s) => ({
+              '@type': 'CreativeWork',
+              name: s.label,
+              url: s.url,
+              description: s.note,
+            })),
+          }
+        : {}),
     },
     {
       '@type': 'BreadcrumbList',
       '@id': `${url}#breadcrumb`,
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'KISSA-01 Studio', item: `${SITE.origin}/` },
-        { '@type': 'ListItem', position: 2, name: 'Field Guide', item: `${SITE.origin}/guides/` },
+        { '@type': 'ListItem', position: 1, name: 'KISSA-01 Studio', item: `${SITE.base}/` },
+        { '@type': 'ListItem', position: 2, name: 'Field Guide', item: `${SITE.base}/guides/` },
         { '@type': 'ListItem', position: 3, name: g.title, item: url },
       ],
     },
@@ -309,11 +359,11 @@ function guideJsonLd(g) {
     '@graph': [
       {
         '@type': 'Organization',
-        '@id': `${SITE.origin}/#organization`,
+        '@id': `${SITE.base}/#organization`,
         name: SITE.name,
         alternateName: SITE.jpName,
-        url: `${SITE.origin}/`,
-        logo: `${SITE.origin}/icon-512.png`,
+        url: `${SITE.base}/`,
+        logo: `${SITE.base}/icon-512.png`,
       },
       ...graph,
     ],
@@ -324,7 +374,7 @@ function guideJsonLd(g) {
 mkdirSync(GUIDES_DIR, { recursive: true });
 
 for (const g of GUIDES) {
-  const url = `${SITE.origin}/guides/${g.slug}/`;
+  const url = `${SITE.base}/guides/${g.slug}/`;
   const html = pageShell({
     title: `${g.title} | ${SITE.name}`,
     description: g.description,
@@ -351,7 +401,7 @@ const indexBody = `<div class="wrap">
 
     <div class="index-list">
       ${GUIDES.map(
-        (g) => `<a href="/guides/${g.slug}/">
+        (g) => `<a href="${BASE_PATH}guides/${g.slug}/">
         <h2>${esc(g.title)}</h2>
         <p class="jp">${esc(g.jpTitle)}</p>
         <p>${esc(g.description)}</p></a>`
@@ -361,7 +411,7 @@ const indexBody = `<div class="wrap">
     <div class="cta">
       <h2>Open the console</h2>
       <p>Everything here is testable live. No account, no upload, no hardware required.</p>
-      <a href="/">Open KISSA-01 Studio</a>
+      <a href="${BASE_PATH}">Open KISSA-01 Studio</a>
     </div>
 
     <div class="author">
@@ -377,23 +427,23 @@ writeFileSync(
     title: `Coffee & Matcha Field Guide — Ratios, Curves, Brewing | ${SITE.name}`,
     description:
       'Free, standards-referenced guides to espresso pressure and flow curves, coffee-to-water ratios, pour over bloom timing, matcha usucha and koicha ratios, and Japanese kissaten brewing methods.',
-    canonical: `${SITE.origin}/guides/`,
+    canonical: `${SITE.base}/guides/`,
     ogType: 'website',
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
-      '@id': `${SITE.origin}/guides/#webpage`,
-      url: `${SITE.origin}/guides/`,
+      '@id': `${SITE.base}/guides/#webpage`,
+      url: `${SITE.base}/guides/`,
       name: 'Coffee & Matcha Field Guide',
       description:
         'Standards-referenced guides to espresso extraction, pour over, matcha and kissaten brewing from KISSA-01 Studio.',
-      isPartOf: { '@id': `${SITE.origin}/` },
+      isPartOf: { '@id': `${SITE.base}/` },
       dateModified: SITE.updated,
       hasPart: GUIDES.map((g) => ({
         '@type': 'Article',
-        '@id': `${SITE.origin}/guides/${g.slug}/#article`,
+        '@id': `${SITE.base}/guides/${g.slug}/#article`,
         headline: g.title,
-        url: `${SITE.origin}/guides/${g.slug}/`,
+        url: `${SITE.base}/guides/${g.slug}/`,
       })),
     },
     body: indexBody,
@@ -402,10 +452,10 @@ writeFileSync(
 
 /* sitemap */
 const urls = [
-  { loc: `${SITE.origin}/`, priority: '1.0', freq: 'weekly' },
-  { loc: `${SITE.origin}/guides/`, priority: '0.8', freq: 'weekly' },
+  { loc: `${SITE.base}/`, priority: '1.0', freq: 'weekly' },
+  { loc: `${SITE.base}/guides/`, priority: '0.8', freq: 'weekly' },
   ...GUIDES.map((g) => ({
-    loc: `${SITE.origin}/guides/${g.slug}/`,
+    loc: `${SITE.base}/guides/${g.slug}/`,
     priority: '0.7',
     freq: 'monthly',
   })),
@@ -425,8 +475,42 @@ writeFileSync(
 
 writeFileSync(
   join(PUBLIC, 'robots.txt'),
-  `# KISSA-01 Studio\nUser-agent: *\nAllow: /\n\nDisallow: /dist/\n\nSitemap: ${SITE.origin}/sitemap.xml\n`
+  `# KISSA-01 Studio\nUser-agent: *\nAllow: /\n\nDisallow: /dist/\n\nSitemap: ${SITE.base}/sitemap.xml\n`
 );
+
+/* llms.txt — a plain-markdown index for AI retrieval systems.
+ * Unlike llms-full.txt (which would duplicate the whole site), this
+ * points at the canonical, attributable source of each answer. */
+const llmsTxt = `# KISSA-01 Studio
+
+> ${SITE.tagline}. A free, browser-based console for espresso pressure and flow curves, pour-over bloom timing, coffee-to-water ratios, matcha preparation and Japanese kissaten brew profiles. No account, no upload, no paywall.
+
+${SITE.name} publishes short, sourced field guides alongside an interactive telemetry console. Every figure in the guides is either a published standard, a published recipe stated as one shop's convention, or read directly from the console's own brew profiles — and each guide lists what it was checked against.
+
+## Guides
+
+${GUIDES.map(
+  (g) => `- [${g.title}](${SITE.base}/guides/${g.slug}/): ${g.description}`
+).join('\n')}
+
+## Interactive console
+
+- [Open KISSA-01 Studio](${SITE.base}/): espresso pressure and flow curves, a pour-over bloom and temperature dial, a coffee-to-water ratio dial with gram targets, and matcha usucha/koicha plus kissaten brew profiles. All values are generated by a built-in simulation of the shot, so no hardware is required; a Bluetooth scale can be paired where the browser supports Web Bluetooth.
+
+## Conventions used across the guides
+
+- Ratios are written coffee-first: 1:16 means 1 g of coffee to 16 g of water.
+- Where published recipes for the same method disagree, the guide states the range and frames each figure as a convention rather than a rule. Nel drip in particular has no governing standard.
+- Temperature is given in Celsius, mass in grams, pressure in bar, flow in ml/s.
+- Profile figures (dose, ratio, time, temperature, output) are read from the KISSA-01 brew profiles and are consistent with the console.
+
+## Notes
+
+- The guides are the canonical, citable version of this site's reference material.
+- There is no login, paywall, or user data collection.
+`;
+
+writeFileSync(join(PUBLIC, 'llms.txt'), llmsTxt);
 
 /* 404 page — generated so it can honour a non-root BASE_PATH */
 const notFoundTemplate = readFileSync(join(ROOT, 'scripts', '404-page.html'), 'utf8');

@@ -29,7 +29,7 @@ Set under **Settings → Environment variables**. Add to **both** *Production* a
 | :--- | :--- | :--- |
 | `NODE_VERSION` | `20` | build |
 | `SITE_ORIGIN` | `https://kissa-01.studio` | build |
-| `BASE_PATH` | *(leave unset → `/`)* | build |
+| `BASE_PATH` | *(leave unset → derived as `/`)* | build |
 
 **No secrets.** There is nothing to put in the secret store. If Cloudflare asks
 for an API token to store, you can skip it — the site needs no runtime
