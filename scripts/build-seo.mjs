@@ -141,6 +141,7 @@ footer.site a:hover{color:var(--verm)}
 .index-list h2{font-size:18px;margin:0 0 4px;padding:0;border:0}
 .index-list .jp{font-size:12px;color:var(--verm);letter-spacing:.08em;margin:0 0 8px}
 .index-list p{font-size:14px;color:var(--muted);margin:0}
+.index-list .src{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--sage);margin-top:8px}
 @media (max-width:600px){.wrap{padding:0 18px}h2.sec{font-size:20px}}
 `;
 
@@ -399,12 +400,19 @@ const indexBody = `<div class="wrap">
       <p>KISSA-01 is a free browser-based coffee and matcha telemetry lab. The console visualises espresso pressure and flow curves, times pour-over bloom and pours, dials coffee-to-water ratios in grams, and ships kissaten brew profiles from Kyoto, Osaka and Uji. These guides explain what the curves mean and give the reference numbers behind them.</p>
     </div>
 
+    <div class="answer" style="background:#FBFAF7">
+      <h2>How these guides are written</h2>
+      <p>Every number here is one of three things, and each guide says which: a published standard (the SCA Golden Cup band, the Bluetooth SIG weight characteristic), a published recipe <em>stated as one shop's convention</em>, or a figure read directly from the KISSA-01 brew profiles. Where published recipes for the same method genuinely disagree — nel drip runs from roughly 1:4 to 1:15 by weight across the recipes we checked — the guide gives the range instead of picking a winner.</p>
+      <p>Each guide ends with the list of sources it was checked against, and those sources are marked as schema.org citations. Claims we could not verify are left out rather than smoothed over.</p>
+    </div>
+
     <div class="index-list">
       ${GUIDES.map(
         (g) => `<a href="${BASE_PATH}guides/${g.slug}/">
         <h2>${esc(g.title)}</h2>
         <p class="jp">${esc(g.jpTitle)}</p>
-        <p>${esc(g.description)}</p></a>`
+        <p>${esc(g.description)}</p>
+        ${g.sources?.length ? `<p class="src">${g.sources.length} sources</p>` : ''}</a>`
       ).join('\n      ')}
     </div>
 

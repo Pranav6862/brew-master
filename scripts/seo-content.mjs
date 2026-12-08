@@ -419,6 +419,28 @@ export const GUIDES = [
         ],
       },
       {
+        h2: 'Espresso is measured differently from every other method',
+        blocks: [
+          {
+            t: 'p',
+            text: 'For every other method on this page, the ratio is dose to water poured. Espresso is dose to beverage yield — the dry coffee that went into the basket against the liquid that came out. That is why espresso numbers look so much smaller than the rest of the table, and why an 18 g dose at 1:2 means 36 g of espresso in the cup rather than 36 g of water poured through.',
+          },
+          {
+            t: 'table',
+            head: ['Shot style', 'Ratio', '18 g dose gives', 'Character'],
+            rows: [
+              ['Ristretto', '1:1 – 1:1.5', '18–27 g', 'Short, intense, syrupy, lowest bitterness'],
+              ['Normale', '1:1.5 – 1:2.5', '27–45 g', 'The classic balance, 1:2 is the common centre'],
+              ['Lungo', '1:2.5 – 1:3+', '45–54 g+', 'Longer, lighter body, more clarity, can turn bitter'],
+            ],
+          },
+          {
+            t: 'p',
+            text: 'Weigh the shot rather than reading its volume, because crema is largely gas and a 36 g shot does not look like 36 ml in the cup.',
+          },
+        ],
+      },
+      {
         h2: 'How the arithmetic works',
         blocks: [
           {
@@ -866,7 +888,7 @@ export const GUIDES = [
         blocks: [
           {
             t: 'p',
-            text: 'Ceremonial grade is harvested from the first flush, stone-milled, and screened to remove stem and vein fragments. It is the only grade worth using for koicha. Culinary grade is a blend of later harvests, usually more astringent and less aromatic, and it works well in a latte where milk flattens the difference.',
+            text: 'Ceremonial grade is harvested from the first flush, stone-milled, and screened to remove stem and vein fragments. It is the grade traditionally reserved for koicha, where the texture and aroma have nowhere to hide. Culinary grade is a blend of later harvests, usually more astringent and less aromatic, and it works well in a latte where milk flattens the difference.',
           },
           {
             t: 'p',
