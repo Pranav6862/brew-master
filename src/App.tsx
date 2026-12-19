@@ -518,7 +518,11 @@ export function App() {
     const activePts = customCurves[activeProfile.id] ?? activeProfile.points;
 
     const tick = (now: number) => {
-      const elapsed = now - startTime;
+      // The frame timestamp is the time the frame began, which can be a few
+      // milliseconds earlier than the performance.now() taken above. Without
+      // the clamp the first tick computes a negative curve index, throws, and
+      // the loop never reschedules — the shot hangs at 0s until stopped.
+      const elapsed = Math.max(0, now - startTime);
       const sec = elapsed / 1000;
       const ratio = Math.min(1, elapsed / totalMs);
 
