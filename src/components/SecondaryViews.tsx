@@ -69,8 +69,8 @@ interface BeansViewProps {
 export const BeansView = React.memo<BeansViewProps>(({ beans, activeBeanId, onSelectBean }) => {
   return (
     <div className="space-y-4 animate-fadeIn">
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="flex-1 min-w-[200px]">
           <h2 className="text-lg font-medium text-[#232624]">
             豆蔵 · Japanese Roastery & Tea Vault
           </h2>
@@ -78,7 +78,7 @@ export const BeansView = React.memo<BeansViewProps>(({ beans, activeBeanId, onSe
             Beans &amp; Tea — Pick a lot below and temperature, dose, and curve auto-tune for your brew.
           </p>
         </div>
-        <span className="px-3 py-1 rounded-full bg-[#E5E6E3] text-[11px] text-[#555A57]">
+        <span className="shrink-0 whitespace-nowrap px-3 py-1 rounded-full bg-[#E5E6E3] text-[11px] text-[#555A57]">
           {beans.length} 銘柄 · Curated Lots
         </span>
       </div>
@@ -115,7 +115,7 @@ export const BeansView = React.memo<BeansViewProps>(({ beans, activeBeanId, onSe
                   <div className="text-[11px] text-[#6B716D]">{bean.jpName}</div>
                 </div>
                 {isSelected && (
-                  <span className="px-2.5 py-1 rounded-full bg-[#1C1E1D] text-white text-[10px] flex items-center gap-1">
+                  <span className="min-[360px]:shrink-0 min-[360px]:whitespace-nowrap px-2.5 py-1 rounded-full bg-[#1C1E1D] text-white text-[10px] flex items-center gap-1">
                     <Check className="w-3 h-3" /> 装着済 · Loaded
                   </span>
                 )}
@@ -206,12 +206,12 @@ export const ProfilesView = React.memo<ProfilesViewProps>(({
                   : 'bg-[#ECECE9] border-white/60'
               }`}
             >
-              <div className="flex items-start justify-between gap-2">
+              <div className="flex flex-wrap lg:flex-nowrap items-start justify-between gap-2">
                 <div>
                   <div className="text-[11px] text-[#6B736E]">{p.jpName}</div>
                   <h3 className="text-[16px] font-medium text-[#1E201F] mt-0.5">{p.name}</h3>
                 </div>
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex items-center gap-1.5 shrink-0 ml-auto">
                   <button
                     type="button"
                     onClick={() => handleTogglePreview(p)}
@@ -310,8 +310,8 @@ export const AnalyticsView = React.memo<AnalyticsViewProps>(({
 
   return (
     <div className="space-y-4 animate-fadeIn">
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="flex-1 min-w-[200px]">
           <h2 className="text-lg font-medium text-[#232624]">
             詳細分析 · Extraction Telemetry & Shot Log
           </h2>
@@ -325,7 +325,7 @@ export const AnalyticsView = React.memo<AnalyticsViewProps>(({
             soundEngine.playMechanicalClick(1.0, 0.8);
             onReturnOverview();
           }}
-          className="px-4 py-2 rounded-full bg-[#191B1A] text-white text-xs hover:bg-[#2A2D2B] active:scale-95 transition-all"
+          className="shrink-0 whitespace-nowrap px-4 py-2 rounded-full bg-[#191B1A] text-white text-xs hover:bg-[#2A2D2B] active:scale-95 transition-all"
         >
           ← Back to Dial
         </button>
@@ -369,7 +369,7 @@ export const AnalyticsView = React.memo<AnalyticsViewProps>(({
                   {log.profileName} · {log.timestamp}
                 </div>
               </div>
-              <div className="flex items-center gap-4 text-xs text-[#454A47]">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 whitespace-nowrap text-xs text-[#454A47]">
                 <span>{log.temp}°C</span>
                 <span>{log.durationSec}s</span>
                 <span>{log.peakBar.toFixed(1)} bar</span>
@@ -452,7 +452,7 @@ export const SettingsView = React.memo<SettingsViewProps>(({
                   soundEngine.playMechanicalClick(1.0, 0.85);
                 });
               }}
-              className={`px-3 py-1 rounded-full text-xs flex items-center gap-1.5 transition-all ${
+              className={`min-[360px]:shrink-0 min-[360px]:whitespace-nowrap px-3 py-1 rounded-full text-xs flex items-center gap-1.5 transition-all ${
                 muted ? 'bg-[#D8DAD7] text-[#4C514E]' : 'bg-[#191B1A] text-white'
               }`}
             >

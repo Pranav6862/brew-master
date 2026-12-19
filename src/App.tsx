@@ -1009,7 +1009,7 @@ export function App() {
 
   return (
     <div
-      className="min-h-screen w-full flex items-center justify-center p-2 sm:p-5 lg:p-8 select-none transition-all duration-700 relative overflow-hidden"
+      className="min-h-screen w-full flex items-center justify-center p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:p-5 sm:pl-[max(1.25rem,env(safe-area-inset-left))] sm:pr-[max(1.25rem,env(safe-area-inset-right))] lg:p-8 select-none transition-all duration-700 relative overflow-hidden"
       style={{ background: komorebiOuterBg }}
     >
       {/* Subtle Komorebi (Dappled Leaf Sunlight) Ambient Caustics */}
@@ -1035,31 +1035,31 @@ export function App() {
         }}
       >
         {/* Top Header Bar */}
-        <header className="flex items-center justify-between gap-3 mb-5">
-          <div className="flex items-center gap-3.5">
+        <header className="flex sm:flex-wrap lg:flex-nowrap items-center justify-between gap-2 sm:gap-3 mb-5">
+          <div className="flex items-center gap-2 min-[390px]:gap-3 sm:gap-3.5 min-w-0">
             <button
               type="button"
               onClick={() => {
                 soundEngine.playMechanicalClick(1.05, 0.85);
                 setActiveTab('overview');
               }}
-              className="tactile-btn relative w-11 h-11 rounded-full bg-white flex items-center justify-center shadow-[0_6px_18px_rgba(0,0,0,0.05)] hover:shadow-[0_8px_22px_rgba(0,0,0,0.08)]"
+              className="tactile-btn relative shrink-0 w-11 h-11 rounded-full bg-white flex items-center justify-center shadow-[0_6px_18px_rgba(0,0,0,0.05)] hover:shadow-[0_8px_22px_rgba(0,0,0,0.08)]"
               title="Brew-master Studio Home"
             >
               <KissaToriiLogo />
             </button>
-            <div>
+            <div className="min-w-0">
               <h1 className="text-[20px] sm:text-[22px] font-normal tracking-tight text-[#1E211F] leading-tight">
                 {tabTitles[activeTab].en}
               </h1>
-              <div className="text-[10px] tracking-[0.12em] text-[#78807B]">
+              <div className="truncate text-[10px] tracking-[0.12em] text-[#78807B]">
                 {tabTitles[activeTab].jp}
               </div>
             </div>
           </div>
 
           {/* Right Controls: Kyoto Clock + Compact Komorebi Icon + Ambient Pill + Scale + Fullscreen + Mute + Bell */}
-          <div className="flex items-center gap-2 relative">
+          <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 relative shrink-0 sm:w-full lg:w-auto [&>*]:shrink-0">
             {!audioUnlocked && !muted && (
               <button
                 type="button"
@@ -1072,11 +1072,12 @@ export function App() {
                     }
                   });
                 }}
-                className="tactile-btn inline-flex items-center gap-1.5 px-3 h-9 rounded-full bg-[#DCE7E1] hover:bg-[#CFE0D6] text-[#283E33] text-[10.5px] font-medium animate-pulse border border-[#8BA99B]/40 shadow-sm"
+                aria-label="Tap to enable sound" className="tactile-btn inline-flex items-center gap-1.5 whitespace-nowrap px-2 sm:px-3 h-9 rounded-full bg-[#DCE7E1] hover:bg-[#CFE0D6] text-[#283E33] text-[10.5px] font-medium animate-pulse border border-[#8BA99B]/40 shadow-sm"
               >
                 <Volume2 className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">音響待機 · Tap for Sound</span>
-                <span className="sm:hidden">音響</span>
+                <span className="hidden xl:inline">音響待機 · Tap for Sound</span>
+                <span className="hidden md:inline xl:hidden">Tap for Sound</span>
+                <span className="md:hidden max-[390px]:hidden">音響</span>
               </button>
             )}
 
@@ -1146,7 +1147,7 @@ export function App() {
                       setAmbient(next);
                       showToast(next === 'none' ? '無音 · Ambient Paused' : `環境音 · ${a.label}`);
                     }}
-                    className={`tactile-btn px-3 py-1.5 rounded-full text-[11px] transition-all ${
+                    className={`tactile-btn px-3 py-1.5 rounded-full text-[11px] whitespace-nowrap transition-all ${
                       on
                         ? 'bg-[#1B1D1C] text-white shadow-sm'
                         : 'text-[#5A605C] hover:text-[#1E211F]'
@@ -1234,7 +1235,7 @@ export function App() {
                 soundEngine.playMechanicalClick(1.18, 0.75);
                 setNotifOpen((o) => !o);
               }}
-              className="tactile-btn relative w-10 h-10 rounded-full bg-[#ECECE9] hover:bg-white border border-white/70 flex items-center justify-center text-[#3D423F] shadow-sm"
+              aria-label="Notifications" className="tactile-btn relative w-10 h-10 rounded-full bg-[#ECECE9] hover:bg-white border border-white/70 flex items-center justify-center text-[#3D423F] shadow-sm"
             >
               <Bell className="w-4 h-4" strokeWidth={1.7} />
               <span className="absolute top-2.5 right-2.5 w-1.5 h-1.5 rounded-full bg-[#7A9E8D]" />
@@ -1335,11 +1336,11 @@ export function App() {
                 </p>
 
                 {/* Top 5 Telemetry Metric Cards */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-6 lg:grid-cols-5 gap-3">
                   {/* 1. Stream Temperature */}
                   <div
                     onClick={() => soundEngine.playSoftTap(1.0)}
-                    className="rounded-[18px] bg-[#E8E8E6] hover:bg-[#ECECE9] transition-colors px-4 py-3.5 border border-white/60 cursor-pointer"
+                    className="rounded-[18px] bg-[#E8E8E6] hover:bg-[#ECECE9] transition-colors px-4 py-3.5 border border-white/60 cursor-pointer sm:col-span-2 lg:col-span-1"
                   >
                     <div className="text-[11px] text-[#7D827E] mb-3">Stream Temperature</div>
                     <div className="flex items-center gap-2.5">
@@ -1354,7 +1355,7 @@ export function App() {
                   {/* 2. Pressure */}
                   <div
                     onClick={() => soundEngine.playSoftTap(1.05)}
-                    className="rounded-[18px] bg-[#E8E8E6] hover:bg-[#ECECE9] transition-colors px-4 py-3.5 border border-white/60 cursor-pointer"
+                    className="rounded-[18px] bg-[#E8E8E6] hover:bg-[#ECECE9] transition-colors px-4 py-3.5 border border-white/60 cursor-pointer sm:col-span-2 lg:col-span-1"
                   >
                     <div className="text-[11px] text-[#7D827E] mb-3">Pressure</div>
                     <div className="flex items-center gap-2.5">
@@ -1373,7 +1374,7 @@ export function App() {
                       setActiveArcMode('temp');
                       setDialDisplayMode('temp');
                     }}
-                    className="rounded-[18px] bg-[#E8E8E6] hover:bg-[#ECECE9] transition-colors px-4 py-3.5 border border-white/60 cursor-pointer"
+                    className="rounded-[18px] bg-[#E8E8E6] hover:bg-[#ECECE9] transition-colors px-4 py-3.5 border border-white/60 cursor-pointer sm:col-span-2 lg:col-span-1"
                     title="Click to tune Brew Temp on dial"
                   >
                     <div className="text-[11px] text-[#7D827E] mb-3">Brew Temperature</div>
@@ -1394,7 +1395,7 @@ export function App() {
                       showToast('補水完了 · Kyoto Spring Water Refilled (100%)');
                     }}
                     title="Click to refill spring water tank"
-                    className={`rounded-[18px] transition-colors px-4 py-3.5 border cursor-pointer active:scale-[0.98] ${
+                    className={`rounded-[18px] sm:col-span-3 lg:col-span-1 transition-colors px-4 py-3.5 border cursor-pointer active:scale-[0.98] ${
                       waterTank <= 25
                         ? 'bg-[#EAE4DF] border-[#C98A7A]/60 animate-pulse'
                         : 'bg-[#E8E8E6] hover:bg-[#E2E9E5] border-white/60'
@@ -1421,7 +1422,7 @@ export function App() {
                   {/* 5. Pods Online */}
                   <div
                     onClick={() => soundEngine.playMechanicalClick(1.2, 0.7)}
-                    className="rounded-[18px] bg-[#E8E8E6] hover:bg-[#ECECE9] transition-colors px-4 py-3.5 border border-white/60 cursor-pointer col-span-2 sm:col-span-1"
+                    className="rounded-[18px] bg-[#E8E8E6] hover:bg-[#ECECE9] transition-colors px-4 py-3.5 border border-white/60 cursor-pointer col-span-2 sm:col-span-3 lg:col-span-1"
                   >
                     <div className="text-[11px] text-[#7D827E] mb-3">Pods Online</div>
                     <div className="flex items-center gap-2.5">
@@ -1724,7 +1725,7 @@ export function App() {
                   </div>
 
                   {/* Column 3: Tall Right Sage Brewing Curve Card */}
-                  <div className="lg:col-span-4">
+                  <div className="w-full max-w-[460px] mx-auto lg:max-w-none lg:mx-0 lg:col-span-4">
                     <BrewingCurveCard
                       profiles={BREW_PROFILES}
                       activeProfile={activeProfile}
@@ -1788,7 +1789,7 @@ export function App() {
             {/* Field Guide Strip — internal links to the crawlable static guides */}
             <nav
               aria-label="Field Guide"
-              className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-white/70 bg-[#F4F2EC]/70 px-4 py-3 text-[11px] text-[#5A5F5B]"
+              className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-0 rounded-2xl border border-white/70 bg-[#F4F2EC]/70 px-4 py-2 text-[11px] text-[#5A5F5B]"
             >
               <span className="tracking-[0.14em] text-[#8A877E]">フィールドガイド · FIELD GUIDE</span>
               {[
@@ -1801,7 +1802,7 @@ export function App() {
                 <a
                   key={g.slug}
                   href={`${import.meta.env.BASE_URL}guides/${g.slug}/`}
-                  className="underline-offset-2 transition-colors hover:text-[#C2503C] hover:underline"
+                  className="py-1 underline-offset-2 transition-colors hover:text-[#C2503C] hover:underline"
                 >
                   <span className="text-[#8A877E]">{g.jp}</span>
                   <span className="mx-1.5 text-[#C2BFB6]">/</span>
@@ -1810,7 +1811,7 @@ export function App() {
               ))}
               <a
                 href={`${import.meta.env.BASE_URL}ambience/`}
-                className="underline-offset-2 transition-colors hover:text-[#C2503C] hover:underline"
+                className="py-1 underline-offset-2 transition-colors hover:text-[#C2503C] hover:underline"
               >
                 <span className="text-[#8A877E]">店内音</span>
                 <span className="mx-1.5 text-[#C2BFB6]">/</span>
@@ -1818,7 +1819,7 @@ export function App() {
               </a>
               <a
                 href={`${import.meta.env.BASE_URL}about/`}
-                className="underline-offset-2 transition-colors hover:text-[#C2503C] hover:underline"
+                className="py-1 underline-offset-2 transition-colors hover:text-[#C2503C] hover:underline"
               >
                 <span className="text-[#8A877E]">案内</span>
                 <span className="mx-1.5 text-[#C2BFB6]">/</span>
@@ -1830,7 +1831,7 @@ export function App() {
 
         {/* Floating Subtle Japanese-English Feedback Toast */}
         {toast && (
-          <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#1B1D1C]/92 backdrop-blur-md text-white text-xs flex items-center gap-2 shadow-[0_12px_30px_rgba(0,0,0,0.2)] animate-fadeIn">
+          <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-max max-w-[calc(100vw-2rem)] px-4 py-2 rounded-full bg-[#1B1D1C]/92 backdrop-blur-md text-white text-xs flex items-center gap-2 shadow-[0_12px_30px_rgba(0,0,0,0.2)] animate-fadeIn">
             <Check className="w-3.5 h-3.5 text-[#9CC0AE]" />
             <span>{toast}</span>
           </div>

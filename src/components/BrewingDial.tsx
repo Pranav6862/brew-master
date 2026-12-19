@@ -500,7 +500,7 @@ export const BrewingDial = React.memo<BrewingDialProps>(({
                     onAdjustValue(-1);
                     soundEngine.playDialTick(0.3);
                   }}
-                  className="w-6 h-6 rounded-full bg-white/20 hover:bg-white/35 active:scale-90 text-white text-xs flex items-center justify-center backdrop-blur-sm transition-all"
+                  className="relative after:absolute after:-inset-2 w-6 h-6 rounded-full bg-white/20 hover:bg-white/35 active:scale-90 text-white text-xs flex items-center justify-center backdrop-blur-sm transition-all"
                 >
                   −
                 </button>
@@ -515,7 +515,7 @@ export const BrewingDial = React.memo<BrewingDialProps>(({
                     onAdjustValue(1);
                     soundEngine.playDialTick(0.75);
                   }}
-                  className="w-6 h-6 rounded-full bg-white/20 hover:bg-white/35 active:scale-90 text-white text-xs flex items-center justify-center backdrop-blur-sm transition-all"
+                  className="relative after:absolute after:-inset-2 w-6 h-6 rounded-full bg-white/20 hover:bg-white/35 active:scale-90 text-white text-xs flex items-center justify-center backdrop-blur-sm transition-all"
                 >
                   +
                 </button>

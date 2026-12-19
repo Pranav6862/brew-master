@@ -192,8 +192,8 @@ export const BrewingCurveCard = React.memo<BrewingCurveCardProps>(({
             className="w-full h-10 px-4 rounded-full bg-white text-[#232624] text-[13px] font-medium flex items-center justify-between shadow-[0_6px_18px_rgba(0,0,0,0.08)] hover:bg-[#FAFBF9] active:scale-[0.985] transition-all"
           >
             <div className="flex items-center gap-2 truncate">
-              <span className="truncate">{activeProfile.name}</span>
-              <span className="text-[10px] text-[#7D8480] font-normal hidden sm:inline">
+              <span className="shrink-0">{activeProfile.name}</span>
+              <span className="text-[10px] text-[#7D8480] font-normal hidden sm:inline min-w-0 truncate">
                 {activeProfile.jpName}
               </span>
             </div>
@@ -240,8 +240,8 @@ export const BrewingCurveCard = React.memo<BrewingCurveCardProps>(({
         </div>
 
         {/* Legend + Interactive Sculpt Hint */}
-        <div className="flex items-center justify-between mt-4 mb-1 text-[11px] text-white/85">
-          <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mt-4 mb-1 text-[11px] text-white/85">
+          <div className="flex items-center gap-4 whitespace-nowrap">
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-[2px] bg-white rounded-full" />
               Pressure (bar)
@@ -251,7 +251,7 @@ export const BrewingCurveCard = React.memo<BrewingCurveCardProps>(({
               Flow (ml/s)
             </span>
           </div>
-          <span className="text-[9px] text-white/65">
+          <span className="ml-auto whitespace-nowrap text-[9px] text-white/65">
             {customPoints ? 'Custom · 編集済' : 'Drag nodes · 曲線編集'}
           </span>
         </div>
