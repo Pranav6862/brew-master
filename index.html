@@ -41,6 +41,7 @@
     <meta name="twitter:image" content="__SITE_BASE__/og-card.png" />
     <meta name="twitter:image:alt" content="Brew-master — a quiet Japanese coffee and matcha brewing simulator with procedural ASMR ambience" />
     <meta name="theme-color" content="#8BA99B" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Brew-master" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -81,8 +82,18 @@
             ]
           },
           {
+            "@type": "WebSite",
+            "@id": "__SITE_BASE__/#website",
+            "url": "__SITE_BASE__/",
+            "name": "Brew-master Studio",
+            "alternateName": ["Brew-master", "珈琲職人"],
+            "inLanguage": "en",
+            "publisher": { "@id": "__SITE_BASE__/#organization" }
+          },
+          {
             "@type": "WebApplication",
             "@id": "__SITE_BASE__/#app",
+            "isPartOf": { "@id": "__SITE_BASE__/#website" },
             "name": "Brew-master 珈琲職人",
             "url": "__SITE_BASE__/",
             "applicationCategory": "UtilitiesApplication",
@@ -115,7 +126,8 @@
               { "@id": "__SITE_BASE__/guides/coffee-to-water-ratio/" },
               { "@id": "__SITE_BASE__/guides/pour-over-bloom-and-pours/" },
               { "@id": "__SITE_BASE__/guides/kissaten-brew-methods/" },
-              { "@id": "__SITE_BASE__/about/" }
+              { "@id": "__SITE_BASE__/about/" },
+              { "@id": "__SITE_BASE__/ambience/" }
             ]
           },
           {

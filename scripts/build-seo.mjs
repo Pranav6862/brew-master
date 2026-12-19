@@ -147,7 +147,38 @@ footer.site a:hover{color:var(--verm)}
 
 const BRAND_SVG = `<img src="${BASE_PATH}favicon.svg" width="34" height="34" alt="" style="width:34px;height:34px;flex:none;display:block">`;
 
+const OG_ALT = 'Brew-master — a quiet Japanese coffee and matcha brewing simulator with procedural ASMR ambience';
+
+/* Every page carries the same Organization + WebSite nodes, so the @id
+ * references in its graph (publisher, isPartOf) resolve on the page itself
+ * instead of pointing at nodes that only exist on the home page. */
+function withSiteNodes(jsonLd) {
+  if (!jsonLd || !Array.isArray(jsonLd['@graph'])) return jsonLd;
+  const site = [
+    {
+      '@type': 'Organization',
+      '@id': `${SITE.base}/#organization`,
+      name: SITE.name,
+      alternateName: SITE.jpName,
+      url: `${SITE.base}/`,
+      logo: `${SITE.base}/icon-512.png`,
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE.base}/#website`,
+      url: `${SITE.base}/`,
+      name: SITE.name,
+      alternateName: ['Brew-master', SITE.jpName],
+      inLanguage: 'en',
+      publisher: { '@id': `${SITE.base}/#organization` },
+    },
+  ];
+  const have = new Set(jsonLd['@graph'].map((n) => n['@id']));
+  return { ...jsonLd, '@graph': [...site.filter((n) => !have.has(n['@id'])), ...jsonLd['@graph']] };
+}
+
 function pageShell({ title, description, canonical, jsonLd, body, ogType = 'article' }) {
+  jsonLd = withSiteNodes(jsonLd);
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -158,6 +189,7 @@ function pageShell({ title, description, canonical, jsonLd, body, ogType = 'arti
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <link rel="canonical" href="${canonical}">
 <link rel="icon" type="image/svg+xml" href="${BASE_PATH}favicon.svg">
+<link rel="apple-touch-icon" href="${BASE_PATH}apple-touch-icon.png">
 <link rel="manifest" href="${BASE_PATH}manifest.webmanifest">
 <link rel="sitemap" type="application/xml" href="${BASE_PATH}sitemap.xml">
 <meta property="og:type" content="${ogType}">
@@ -167,10 +199,14 @@ function pageShell({ title, description, canonical, jsonLd, body, ogType = 'arti
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${canonical}">
 <meta property="og:image" content="${SITE.base}/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(OG_ALT)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${SITE.base}/og-card.png">
+<meta name="twitter:image:alt" content="${esc(OG_ALT)}">
 <meta name="theme-color" content="${SAGE}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -187,6 +223,7 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script
 <footer class="site"><div class="wrap">
   <a href="${BASE_PATH}">Brew-master Studio</a><a href="${BASE_PATH}guides/">Field Guide</a>
   <a href="${BASE_PATH}about/">About</a>
+  <a href="${BASE_PATH}ambience/">Ambience</a>
   <a href="${BASE_PATH}sitemap.xml">Sitemap</a>
   <a href="${BASE_PATH}llms.txt">llms.txt</a>
   <div style="margin-top:10px">© ${new Date().getFullYear()} ${esc(SITE.name)} · ${esc(SITE.jpName)}</div>
@@ -285,9 +322,9 @@ function guideJsonLd(g) {
       url,
       name: g.title,
       description: g.description,
-      isPartOf: { '@id': `${SITE.base}/` },
+      isPartOf: { '@id': `${SITE.base}/#website` },
       breadcrumb: { '@id': `${url}#breadcrumb` },
-      datePublished: g.datePublished || SITE.updated,
+      datePublished: g.datePublished || SITE.published || SITE.updated,
       dateModified: g.dateModified || SITE.updated,
       // The article body is English. The Japanese title is carried by
       // alternativeHeadline, which signals it without claiming the
@@ -303,7 +340,7 @@ function guideJsonLd(g) {
       headline: g.title,
       alternativeHeadline: g.jpTitle,
       description: g.description,
-      datePublished: g.datePublished || SITE.updated,
+      datePublished: g.datePublished || SITE.published || SITE.updated,
       dateModified: g.dateModified || SITE.updated,
       // The article body is English. The Japanese title is carried by
       // alternativeHeadline, which signals it without claiming the
@@ -314,7 +351,7 @@ function guideJsonLd(g) {
       author: { '@id': `${SITE.base}/#organization` },
       publisher: { '@id': `${SITE.base}/#organization` },
       image: `${SITE.base}/og-card.png`,
-      isPartOf: { '@id': url },
+      isPartOf: { '@id': `${url}#webpage` },
       mainEntityOfPage: { '@id': `${url}#webpage` },
       // Attributable sourcing — the references the guide was checked
       // against, exposed as schema.org citation nodes.
@@ -464,7 +501,7 @@ writeFileSync(
           name: 'Coffee & Matcha Field Guide',
           description:
             'Standards-referenced guides to espresso extraction, pour over, matcha and kissaten brewing from Brew-master Studio.',
-          isPartOf: { '@id': `${SITE.base}/` },
+          isPartOf: { '@id': `${SITE.base}/#website` },
           inLanguage: 'en',
           dateModified: SITE.updated,
           breadcrumb: { '@id': `${SITE.base}/guides/#breadcrumb` },
@@ -586,7 +623,7 @@ writeFileSync(
           name: 'About Brew-master and how these guides are written',
           description:
             'What Brew-master Studio is, what the console telemetry values are, how the Field Guide sources its figures, and what this site does not do.',
-          isPartOf: { '@id': `${SITE.base}/` },
+          isPartOf: { '@id': `${SITE.base}/#website` },
           inLanguage: 'en',
           dateModified: SITE.updated,
           mainEntity: { '@id': `${SITE.base}/#organization` },
@@ -719,7 +756,7 @@ writeFileSync(
           name: 'A quiet room with procedural coffee ASMR',
           description:
             'The Japanese cafe ambience and coffee ASMR behind the Brew-master console, generated live in the browser with the Web Audio API.',
-          isPartOf: { '@id': `${SITE.base}/` },
+          isPartOf: { '@id': `${SITE.base}/#website` },
           inLanguage: 'en',
           dateModified: SITE.updated,
           mainEntity: { '@id': `${SITE.base}/#app` },

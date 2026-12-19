@@ -24,6 +24,8 @@ export const SITE = {
   tagline: 'Japanese Coffee & Matcha Brewing Simulator',
   /** The date the content was last changed — drives <lastmod> and dateModified. */
   updated: CONTENT_UPDATED,
+  /** First publication date (the first commit that carried the guides) — drives datePublished. */
+  published: '2026-11-29',
   publisher: 'Brew-master Studio',
 };
 
