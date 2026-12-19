@@ -139,6 +139,8 @@ export const KissaTastingCard = React.memo<KissaTastingCardProps>(({
       }}
     >
       <div
+        role="dialog"
+        aria-label="喫茶記録 · Brew-master Tasting Card"
         onClick={(e) => e.stopPropagation()}
         className="relative w-full max-w-[360px] max-h-[92vh] overflow-y-auto rounded-[28px] p-6 border border-white/85 shadow-[0_32px_70px_rgba(25,35,30,0.28)]"
         style={{
@@ -148,6 +150,7 @@ export const KissaTastingCard = React.memo<KissaTastingCardProps>(({
         {/* Close button */}
         <button
           type="button"
+          aria-label="閉じる · Close"
           onClick={() => {
             soundEngine.playMechanicalClick(0.95, 0.75);
             onClose();

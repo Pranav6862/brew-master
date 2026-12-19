@@ -468,6 +468,7 @@ export const SettingsView = React.memo<SettingsViewProps>(({
             </div>
             <input
               type="range"
+              aria-label="音量 · Master Volume"
               min={0}
               max={1}
               step={0.05}
@@ -487,6 +488,7 @@ export const SettingsView = React.memo<SettingsViewProps>(({
             </div>
             <input
               type="range"
+              aria-label="打鍵感 · Switch Crispness (Wood ↔ Ceramic)"
               min={0.35}
               max={1.25}
               step={0.05}
@@ -506,6 +508,7 @@ export const SettingsView = React.memo<SettingsViewProps>(({
             </div>
             <input
               type="range"
+              aria-label="空間響き · Kyoto Cedar Room Reverb"
               min={0}
               max={0.5}
               step={0.02}

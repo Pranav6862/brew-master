@@ -462,7 +462,7 @@ export const BrewingDial = React.memo<BrewingDialProps>(({
                 soundEngine.playSoftTap(1.1);
                 onResetToTimeMode();
               }}
-              className="group flex flex-col items-center focus:outline-none"
+              className="group flex flex-col items-center rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
             >
               <span className="text-[15px] font-normal tracking-wide text-white/95 drop-shadow-sm">
                 {modeLabel}
@@ -622,7 +622,7 @@ export const BrewingDial = React.memo<BrewingDialProps>(({
                 top: `${item.pos.y}px`,
                 transform: 'translate(-50%, -50%)',
               }}
-              className={`absolute w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 active:scale-90 focus:outline-none ${
+              className={`absolute w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 active:scale-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80 ${
                 active ? 'text-white scale-110' : 'text-white/80 hover:text-white hover:scale-105'
               }`}
             >

@@ -1103,7 +1103,7 @@ export function App() {
                     }
                   });
                 }}
-                aria-label="Tap to enable sound" className="tactile-btn inline-flex items-center gap-1.5 whitespace-nowrap px-2 sm:px-3 h-9 rounded-full bg-[#DCE7E1] hover:bg-[#CFE0D6] text-[#283E33] text-[10.5px] font-medium animate-pulse border border-[#8BA99B]/40 shadow-sm"
+                aria-label="音響待機 · Tap for Sound" className="tactile-btn inline-flex items-center gap-1.5 whitespace-nowrap px-2 sm:px-3 h-9 rounded-full bg-[#DCE7E1] hover:bg-[#CFE0D6] text-[#283E33] text-[10.5px] font-medium animate-pulse border border-[#8BA99B]/40 shadow-sm"
               >
                 <Volume2 className="w-3.5 h-3.5" />
                 <span className="hidden xl:inline">音響待機 · Tap for Sound</span>
@@ -1587,6 +1587,7 @@ export function App() {
                         <span className="text-[10px] text-[#666C68]">挽目 · Grind:</span>
                         <input
                           type="range"
+                          aria-label="挽目 · Grind"
                           min={180}
                           max={900}
                           step={10}
@@ -1860,9 +1861,15 @@ export function App() {
           </main>
         </div>
 
+        {/* The same message for screen readers: a live region has to exist
+            before its text changes, and the toast below is mounted on demand. */}
+        <div className="sr-only" role="status" aria-live="polite">
+          {toast}
+        </div>
+
         {/* Floating Subtle Japanese-English Feedback Toast */}
         {toast && (
-          <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-max max-w-[calc(100vw-2rem)] px-4 py-2 rounded-full bg-[#1B1D1C]/92 backdrop-blur-md text-white text-xs flex items-center gap-2 shadow-[0_12px_30px_rgba(0,0,0,0.2)] animate-fadeIn">
+          <div aria-hidden="true" className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-max max-w-[calc(100vw-2rem)] px-4 py-2 rounded-full bg-[#1B1D1C]/92 backdrop-blur-md text-white text-xs flex items-center gap-2 shadow-[0_12px_30px_rgba(0,0,0,0.2)] animate-fadeIn">
             <Check className="w-3.5 h-3.5 text-[#9CC0AE]" />
             <span>{toast}</span>
           </div>

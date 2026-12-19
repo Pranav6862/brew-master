@@ -476,7 +476,7 @@ export const BrewingCurveCard = React.memo<BrewingCurveCardProps>(({
               onCycleRatio();
             }}
             title="Click to cycle Brew Ratio (比率変更)"
-            className="text-left group focus:outline-none"
+            className="text-left group rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
           >
             <div className="text-[10px] text-white/75 mb-1.5 flex items-center gap-1">
               <span>Yield</span>
