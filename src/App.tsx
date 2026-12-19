@@ -829,9 +829,20 @@ export function App() {
     [dialDisplayMode]
   );
 
+  // Whether focus was last moved with Tab (true) or with a pointer (false).
+  // A control reached with Tab must keep its own Space behaviour.
+  const tabNavigationRef = useRef(false);
+
   // Tactile Keyboard Shortcuts (Space = Start/Stop Brew, Arrows = Turn Dial, 1/2/3 = Arc Modes)
   useEffect(() => {
+    const onPointerDown = () => {
+      tabNavigationRef.current = false;
+    };
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Tab') {
+        tabNavigationRef.current = true;
+        return;
+      }
       if (
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement ||
@@ -846,8 +857,20 @@ export function App() {
       }
       if (inspectedShot) return;
       if (e.code === 'Space') {
+        // Space on a button or link that was reached with Tab activates that
+        // control, as it does everywhere else on the web. The brew shortcut
+        // still applies after a click or tap, and when nothing is focused.
+        if (
+          tabNavigationRef.current &&
+          e.target instanceof Element &&
+          e.target.closest('button, a[href]')
+        ) {
+          return;
+        }
         e.preventDefault();
-        handleToggleBrew();
+        // A held key auto-repeats; without this a long press would start and
+        // immediately stop the shot.
+        if (!e.repeat) handleToggleBrew();
       } else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
         if (!isBrewing && !isSleeping) {
           e.preventDefault();
@@ -875,7 +898,11 @@ export function App() {
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('pointerdown', onPointerDown, true);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('pointerdown', onPointerDown, true);
+    };
   }, [handleToggleBrew, handleAdjustDial, isBrewing, isSleeping, inspectedShot]);
 
   const handleSelectBean = useCallback(
