@@ -58,6 +58,7 @@ import {
 import { soundEngine, AmbientMode } from './audio/soundEngine';
 import { connectScale, type ScaleConnection } from './lib/bleScale';
 import { MAX_PREFS_BYTES, STORAGE_KEY, migratePrefs } from './lib/prefsStorage';
+import { BREW_FINISH_MS } from './lib/brewStages';
 
 type NavTab = 'overview' | 'beans' | 'profiles' | 'analytics' | 'settings';
 
@@ -404,6 +405,9 @@ export function App() {
   const [audioUnlocked, setAudioUnlocked] = useState<boolean>(false);
   const [shotLogs, setShotLogs] = useState<ShotLog[]>(initialPrefs.shotLogs ?? INITIAL_SHOT_LOGS);
   const [inspectedShot, setInspectedShot] = useState<ShotLog | null>(null);
+  // The shot that has just completed. While it is set the dial plays its
+  // finish; the tasting card opens when the timer further down clears it.
+  const [finishedShot, setFinishedShot] = useState<ShotLog | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -590,7 +594,7 @@ export function App() {
           rating: 5,
         };
         setShotLogs((prev) => [newLog, ...prev]);
-        setInspectedShot(newLog);
+        setFinishedShot(newLog);
         showToast(`抽出完了 · ${metrics.yieldGrams}${activeProfile.outputUnit} (${metrics.ey} EY)`);
         return;
       }
@@ -615,11 +619,31 @@ export function App() {
     showToast,
   ]);
 
+  // A completed shot is followed by the dial's finish, and the tasting card
+  // opens once that has played. Clearing `finishedShot` before the timer
+  // fires cancels the card; the shot is in the log either way.
+  useEffect(() => {
+    if (!finishedShot) return;
+    const id = window.setTimeout(() => {
+      setFinishedShot(null);
+      setInspectedShot(finishedShot);
+    }, BREW_FINISH_MS);
+    return () => window.clearTimeout(id);
+  }, [finishedShot]);
+
   const handleToggleBrew = useCallback(() => {
     if (isSleeping) {
       soundEngine.playMechanicalClick(0.95, 0.8);
       setIsSleeping(false);
       showToast('起動 · System Awake');
+      return;
+    }
+
+    // A press while the finish plays belongs to the shot that has just
+    // ended, so it opens that shot's card now instead of starting another.
+    if (finishedShot) {
+      setFinishedShot(null);
+      setInspectedShot(finishedShot);
       return;
     }
 
@@ -637,7 +661,7 @@ export function App() {
       setIsBrewing(true);
       showToast(`抽出開始 · Brewing ${activeProfile.name}`);
     }
-  }, [isSleeping, isBrewing, activeProfile, showToast]);
+  }, [isSleeping, isBrewing, finishedShot, activeProfile, showToast]);
 
   const handleSelectProfile = useCallback(
     (id: string) => {
@@ -852,6 +876,7 @@ export function App() {
       }
       if (e.key === 'Escape') {
         setInspectedShot(null);
+        setFinishedShot(null);
         setNotifOpen(false);
         return;
       }
@@ -872,13 +897,13 @@ export function App() {
         // immediately stop the shot.
         if (!e.repeat) handleToggleBrew();
       } else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
-        if (!isBrewing && !isSleeping) {
+        if (!isBrewing && !isSleeping && !finishedShot) {
           e.preventDefault();
           handleAdjustDial(1);
           soundEngine.playDialTick(0.75);
         }
       } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
-        if (!isBrewing && !isSleeping) {
+        if (!isBrewing && !isSleeping && !finishedShot) {
           e.preventDefault();
           handleAdjustDial(-1);
           soundEngine.playDialTick(0.35);
@@ -903,7 +928,7 @@ export function App() {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('pointerdown', onPointerDown, true);
     };
-  }, [handleToggleBrew, handleAdjustDial, isBrewing, isSleeping, inspectedShot]);
+  }, [handleToggleBrew, handleAdjustDial, isBrewing, isSleeping, inspectedShot, finishedShot]);
 
   const handleSelectBean = useCallback(
     (bean: BeanItem) => {
@@ -1618,9 +1643,11 @@ export function App() {
                     <div className="my-2 relative">
                       <BrewingDial
                         isBrewing={isBrewing}
+                        isFinishing={finishedShot !== null}
                         isGrinding={isGrinding}
                         isSleeping={isSleeping}
                         brewAudioMode={activeProfile.audioMode}
+                        finalStageAt={activeProfile.points[activeProfile.highlights[1].tIdx]?.t}
                         activeMachineName={selectedEquip.name}
                         elapsedSec={elapsedSec}
                         targetTimeSec={targetTimeSec}

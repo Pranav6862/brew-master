@@ -1,15 +1,20 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect, useMemo } from 'react';
 import { Thermometer, Sparkles } from 'lucide-react';
 import { DotMatrix } from './DotMatrix';
 import { BrewAudioMode, soundEngine } from '../audio/soundEngine';
+import { getBrewStages, stageIndexAt } from '../lib/brewStages';
 
 export type DialMode = 'time' | 'temp' | 'bloom' | 'dose';
 
 interface BrewingDialProps {
   isBrewing: boolean;
+  /** The shot has just completed and its finish is playing. */
+  isFinishing?: boolean;
   isGrinding?: boolean;
   isSleeping: boolean;
   brewAudioMode: BrewAudioMode;
+  /** Fraction of the brew (0–1) at which the last stage begins. */
+  finalStageAt?: number;
   activeMachineName?: string;
   elapsedSec: number;
   targetTimeSec: number;
@@ -35,9 +40,11 @@ const BeanIcon: React.FC<{ className?: string }> = ({ className = '' }) => (
 
 export const BrewingDial = React.memo<BrewingDialProps>(({
   isBrewing,
+  isFinishing = false,
   isGrinding = false,
   isSleeping,
   brewAudioMode,
+  finalStageAt,
   activeMachineName,
   elapsedSec,
   targetTimeSec,
@@ -77,14 +84,30 @@ export const BrewingDial = React.memo<BrewingDialProps>(({
     return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   };
 
+  // While the finish plays the dial keeps showing the shot that has just
+  // ended: the full time, the full ring, and no dial adjustment.
+  const showsShot = isBrewing || isFinishing;
+  const finishing = isFinishing && !isSleeping;
+
+  // The stages of the running brew (see src/lib/brewStages.ts).
+  const stages = useMemo(
+    () => getBrewStages(brewAudioMode, targetTimeSec, bloomSec, finalStageAt),
+    [brewAudioMode, targetTimeSec, bloomSec, finalStageAt]
+  );
+  const stageIndex = stageIndexAt(stages, elapsedSec);
+  const stage = stages[stageIndex];
+  const brewTotalSec = stages[stages.length - 1].endSec;
+
   let modeLabel = 'Time';
   let modeJp = '抽出時間 · Extraction Time';
   let readout = formatTime(isBrewing ? elapsedSec : targetTimeSec);
   let progressRatio = isBrewing
     ? Math.min(1, elapsedSec / Math.max(1, targetTimeSec))
+    : isFinishing
+    ? 1
     : targetTimeSec / 60;
 
-  if (!isBrewing) {
+  if (!showsShot) {
     if (dialDisplayMode === 'temp') {
       modeLabel = 'Brew Temp';
       modeJp = '抽出温度 · Water Temp';
@@ -110,7 +133,7 @@ export const BrewingDial = React.memo<BrewingDialProps>(({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    if ((!isBrewing && !isGrinding) || isSleeping) {
+    if ((!showsShot && !isGrinding) || isSleeping) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       return;
     }
@@ -203,7 +226,7 @@ export const BrewingDial = React.memo<BrewingDialProps>(({
 
     rafId = requestAnimationFrame(render);
     return () => cancelAnimationFrame(rafId);
-  }, [isBrewing, isGrinding, isSleeping, brewAudioMode]);
+  }, [showsShot, isGrinding, isSleeping, brewAudioMode]);
 
   const getAngleFromCenter = (clientX: number, clientY: number) => {
     if (!dialRef.current) return 0;
@@ -214,7 +237,7 @@ export const BrewingDial = React.memo<BrewingDialProps>(({
   };
 
   const handlePointerDown = (e: React.PointerEvent) => {
-    if (isBrewing || isSleeping) return;
+    if (showsShot || isSleeping) return;
     isDraggingRef.current = true;
     lastAngleRef.current = getAngleFromCenter(e.clientX, e.clientY);
     accumAngleRef.current = 0;
@@ -246,7 +269,7 @@ export const BrewingDial = React.memo<BrewingDialProps>(({
   };
 
   const handleWheel = (e: React.WheelEvent) => {
-    if (isBrewing || isSleeping) return;
+    if (showsShot || isSleeping) return;
     e.preventDefault();
     const dir = e.deltaY < 0 ? 1 : -1;
     onAdjustValue(dir);
@@ -378,9 +401,15 @@ export const BrewingDial = React.memo<BrewingDialProps>(({
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         onWheel={handleWheel}
-        title={isBrewing ? 'Extraction active' : 'Drag radially or scroll to adjust'}
+        title={
+          isBrewing
+            ? 'Extraction active'
+            : isFinishing
+            ? 'Extraction complete'
+            : 'Drag radially or scroll to adjust'
+        }
         className={`relative touch-none w-[264px] h-[264px] sm:w-[292px] sm:h-[292px] rounded-full flex items-center justify-center transition-all duration-500 ${
-          isBrewing ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'
+          showsShot ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'
         }`}
         style={{
           background: isSleeping
@@ -388,7 +417,7 @@ export const BrewingDial = React.memo<BrewingDialProps>(({
             : `radial-gradient(circle at 42% 36%, #E5EFE9 0%, ${accentLight} 38%, ${accentColor} 88%, #779887 100%)`,
           boxShadow: isSleeping
             ? '0 18px 40px rgba(0,0,0,0.12), inset 0 2px 10px rgba(255,255,255,0.12)'
-            : isBrewing
+            : showsShot
             ? `0 22px 54px rgba(120, 158, 139, 0.45), 0 0 0 8px rgba(145, 178, 161, 0.14), inset 0 4px 18px rgba(255, 255, 255, 0.65)`
             : '0 22px 45px rgba(126, 155, 140, 0.28), inset 0 4px 18px rgba(255, 255, 255, 0.7), inset 0 -10px 24px rgba(72, 102, 87, 0.2)',
         }}
@@ -419,6 +448,25 @@ export const BrewingDial = React.memo<BrewingDialProps>(({
           </div>
         )}
 
+        {/* One ripple each time the brew moves on to its next stage */}
+        {isBrewing && !isSleeping && stageIndex > 0 && (
+          <div key={stageIndex} className="absolute inset-4 rounded-full pointer-events-none overflow-hidden">
+            <div className="brew-stage-ripple absolute inset-0 rounded-full border-2 border-white/70" />
+          </div>
+        )}
+
+        {/* Finish: a glow inside the dial and two rings leaving its rim */}
+        {finishing && (
+          <>
+            <div className="brew-finish-flash absolute inset-0 rounded-full pointer-events-none" />
+            <div className="brew-finish-halo absolute inset-0 rounded-full pointer-events-none" />
+            <div
+              className="brew-finish-halo absolute inset-0 rounded-full pointer-events-none"
+              style={{ animationDelay: '240ms' }}
+            />
+          </>
+        )}
+
         {/* 60 Radial Luminous Dot-Matrix Perimeter Ring */}
         <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 300 300">
           {Array.from({ length: totalDots }).map((_, i) => {
@@ -437,9 +485,30 @@ export const BrewingDial = React.memo<BrewingDialProps>(({
                 r={isHead ? 2.8 : isLit ? 1.7 : 1.3}
                 fill={isLit ? '#FFFFFF' : 'rgba(255,255,255,0.32)'}
                 opacity={isSleeping ? 0.25 : isLit ? 0.95 : 0.4}
+                className={finishing ? 'brew-finish-dot' : undefined}
+                style={finishing ? { animationDelay: `${i * 11}ms` } : undefined}
               />
             );
           })}
+          {/* A ring around the dot the head reaches when the next stage begins */}
+          {isBrewing &&
+            !isSleeping &&
+            stages.slice(1).map((s) => {
+              const dot = Math.max(0, Math.round((s.startSec / brewTotalSec) * totalDots) - 1);
+              const rad = ((-90 + (dot / totalDots) * 360) * Math.PI) / 180;
+              return (
+                <circle
+                  key={s.startSec}
+                  cx={150 + 136 * Math.cos(rad)}
+                  cy={150 + 136 * Math.sin(rad)}
+                  r={4.2}
+                  fill="none"
+                  stroke="#FFFFFF"
+                  strokeWidth={1}
+                  opacity={elapsedSec >= s.startSec ? 0.95 : 0.6}
+                />
+              );
+            })}
         </svg>
 
         {/* Center Readout Stack */}
@@ -472,7 +541,7 @@ export const BrewingDial = React.memo<BrewingDialProps>(({
               </span>
             </button>
 
-            <div className="my-0.5 transition-transform duration-150">
+            <div className={`my-0.5 transition-transform duration-150${finishing ? ' brew-finish-readout' : ''}`}>
               <DotMatrix
                 value={readout}
                 dotSize={4.2}
@@ -489,6 +558,35 @@ export const BrewingDial = React.memo<BrewingDialProps>(({
                 <span className="text-[10px] tracking-widest text-white uppercase font-medium">
                   挽き中 · Grinding
                 </span>
+              </div>
+            ) : isFinishing ? (
+              <div className="mt-3 flex flex-col items-center">
+                <div className="brew-finish-pill flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/30 backdrop-blur-sm">
+                  <svg viewBox="0 0 12 12" className="w-3 h-3 text-white" aria-hidden="true">
+                    <path
+                      className="brew-finish-check"
+                      d="M2.4 6.5 5 9 9.7 3.6"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      pathLength={1}
+                    />
+                  </svg>
+                  <span className="text-[10px] tracking-widest text-white uppercase font-medium whitespace-nowrap">
+                    抽出完了 · Complete
+                  </span>
+                </div>
+                <div className="mt-1.5 flex w-[84px] items-center gap-[3px]" aria-hidden="true">
+                  {stages.map((s) => (
+                    <span
+                      key={s.startSec}
+                      className="h-[2px] min-w-[5px] rounded-full bg-white"
+                      style={{ flexGrow: s.endSec - s.startSec, flexBasis: 0 }}
+                    />
+                  ))}
+                </div>
               </div>
             ) : !isBrewing ? (
               <div className="mt-3 flex items-center gap-2 opacity-85 hover:opacity-100 transition-opacity">
@@ -521,11 +619,44 @@ export const BrewingDial = React.memo<BrewingDialProps>(({
                 </button>
               </div>
             ) : (
-              <div className="mt-3 flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm">
-                <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
-                <span className="text-[10px] tracking-widest text-white uppercase font-medium">
-                  抽出中 · Brewing
-                </span>
+              <div className="mt-3 flex flex-col items-center" aria-live="polite">
+                {/* Keyed by stage so the label animates in on every change */}
+                <div
+                  key={stageIndex}
+                  className="brew-stage-pill flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
+                  <span className="brew-stage-label text-[10px] tracking-widest text-white uppercase font-medium whitespace-nowrap">
+                    {stage.jp} · {stage.en}
+                  </span>
+                </div>
+                {/* One segment per stage, as long as the stage; the current one fills */}
+                <div className="mt-1.5 flex w-[84px] items-center gap-[3px]" aria-hidden="true">
+                  {stages.map((s, i) => {
+                    const length = s.endSec - s.startSec;
+                    const filled =
+                      i < stageIndex
+                        ? 1
+                        : i > stageIndex
+                        ? 0
+                        : (Math.min(s.endSec, elapsedSec + 1) - s.startSec) / length;
+                    return (
+                      <span
+                        key={s.startSec}
+                        className="h-[2px] min-w-[5px] overflow-hidden rounded-full bg-white/30"
+                        style={{ flexGrow: length, flexBasis: 0 }}
+                      >
+                        <span
+                          className="block h-full rounded-full bg-white"
+                          style={{
+                            width: `${Math.max(0, Math.min(1, filled)) * 100}%`,
+                            transition: i === stageIndex ? 'width 1s linear' : undefined,
+                          }}
+                        />
+                      </span>
+                    );
+                  })}
+                </div>
               </div>
             )}
           </div>

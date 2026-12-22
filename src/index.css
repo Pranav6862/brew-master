@@ -48,3 +48,139 @@ body {
   background: rgba(120, 130, 125, 0.25);
   border-radius: 999px;
 }
+
+/* ------------------------------------------------------------------
+   Brew stages and finish (BrewingDial)
+   ------------------------------------------------------------------ */
+
+/* A new stage: the pill brightens and its label rises into place. */
+@keyframes brew-stage-pill {
+  from {
+    background-color: rgb(255 255 255 / 0.55);
+    transform: scale(1.08);
+  }
+}
+.brew-stage-pill {
+  animation: brew-stage-pill 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes brew-stage-label {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+.brew-stage-label {
+  display: inline-block;
+  animation: brew-stage-label 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* One ring crosses the dial when the brew moves on to its next stage. */
+@keyframes brew-stage-ripple {
+  from {
+    opacity: 0.9;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+.brew-stage-ripple {
+  animation: brew-stage-ripple 1100ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Finish. Everything below ends within BREW_FINISH_MS
+   (src/lib/brewStages.ts), after which the tasting card opens. */
+
+/* A wave of light runs once around the ring of dots. */
+@keyframes brew-finish-dot {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(2.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.brew-finish-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: brew-finish-dot 420ms ease-out both;
+}
+
+/* Two rings leave the rim of the dial. */
+@keyframes brew-finish-halo {
+  from {
+    box-shadow: 0 0 0 0 rgb(255 255 255 / 0.7);
+  }
+  to {
+    box-shadow: 0 0 0 26px rgb(255 255 255 / 0);
+  }
+}
+.brew-finish-halo {
+  animation: brew-finish-halo 1000ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* The inside of the dial brightens and settles. */
+@keyframes brew-finish-flash {
+  0% {
+    opacity: 0;
+  }
+  22% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.brew-finish-flash {
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgb(255 255 255 / 0.6) 0%,
+    rgb(255 255 255 / 0.22) 46%,
+    rgb(255 255 255 / 0) 72%
+  );
+  animation: brew-finish-flash 1000ms ease-out both;
+}
+
+@keyframes brew-finish-readout {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.07);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.brew-finish-readout {
+  animation: brew-finish-readout 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes brew-finish-pill {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+.brew-finish-pill {
+  animation: brew-finish-pill 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* The tick draws itself. */
+@keyframes brew-finish-check {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.brew-finish-check {
+  stroke-dasharray: 1;
+  animation: brew-finish-check 380ms 160ms ease-out both;
+}

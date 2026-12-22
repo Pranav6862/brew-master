@@ -83,6 +83,8 @@ the build and the preflight in one go.
 | `scripts/site-config.mjs` | Single source of truth for `SITE_ORIGIN` / `BASE_PATH` / content date |
 | `scripts/check-no-secrets.mjs` | CI guard — fails on any credential or personal datum |
 | `scripts/test-ble-parsers.mjs` | Unit tests for the BLE weight parsers |
+| `src/lib/brewStages.ts` | Stage boundaries shown on the dial during a brew |
+| `scripts/test-brew-stages.mjs` | Unit tests for those boundaries across every brew time and bloom time |
 | `public/guides/` | Generated crawlable pages (do not hand-edit) |
 | `public/about/` | Generated methodology page (do not hand-edit) |
 | `public/_headers` | Per-route cache + security headers (Cloudflare Pages) |

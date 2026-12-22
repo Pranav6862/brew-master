@@ -52,6 +52,11 @@ jobs:
       - name: Test tasting card export
         run: node scripts/test-tasting-card.mjs
 
+      # The dial names the stage it is in; the boundary maths has to hold for
+      # every brew time and bloom time the dial allows.
+      - name: Test brew stage boundaries
+        run: node scripts/test-brew-stages.mjs
+
       - name: Build (includes SEO generation)
         run: npm run build
 
