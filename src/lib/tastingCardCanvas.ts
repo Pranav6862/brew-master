@@ -15,6 +15,7 @@
  * The layout is fixed at 420x540 CSS pixels and rendered at 2x.
  */
 import { ShotLog, BeanItem, CurvePoint } from '../data/kissaData';
+import { dotMatrixGeometry } from './dotMatrix';
 
 export const CARD_WIDTH = 420;
 export const CARD_HEIGHT = 540;
@@ -24,7 +25,7 @@ export const CARD_SCALE = 2;
 export const CARD_FILENAME_PREFIX = 'brew-master-tasting-';
 
 /** The brand line printed at the top of every exported card. */
-export const CARD_BRAND_LINE = 'Brew-master  ·  喫茶記録  BREW-MASTER TASTING CARD';
+export const CARD_BRAND_LINE = '喫茶記録 · BREW-MASTER TASTING CARD';
 
 /** The line printed in the footer of every exported card. */
 export const CARD_FOOTER_LINE = 'Brew-master · Kyoto Brewing Simulator';
@@ -73,6 +74,38 @@ export interface TastingCardOptions {
  * the caller sets `ctx.scale(CARD_SCALE, CARD_SCALE)` so every
  * coordinate below is in CSS pixels.
  */
+/**
+ * Draw a dot-matrix readout, exactly as the DotMatrix component draws it on
+ * screen: same glyph table, same grid, so the downloaded card cannot show a
+ * number that looks different from the card it came from.
+ */
+export function drawDotMatrix(
+  ctx: CanvasRenderingContext2D,
+  value: string,
+  x: number,
+  y: number,
+  dotSize = 1.9,
+  gap = 1.2,
+  charGap = 2.4,
+  color = '#222523'
+): { width: number; height: number } {
+  const g = dotMatrixGeometry(value, dotSize, gap, charGap);
+  ctx.save();
+  ctx.fillStyle = color;
+  for (const dot of g.points) {
+    ctx.beginPath();
+    ctx.arc(x + dot.cx, y + dot.cy, dotSize / 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+  return { width: g.totalWidth, height: g.height };
+}
+
+/** The three telemetry values, in the same form the card on screen prints. */
+export function cardMetricValues(shot: ShotLog): [string, string, string] {
+  return [`${shot.temp}°C`, `${shot.durationSec}s`, `${shot.yieldGrams.toFixed(0)}g`];
+}
+
 export function drawTastingCard(
   ctx: CanvasRenderingContext2D,
   shot: ShotLog,
@@ -103,7 +136,7 @@ export function drawTastingCard(
 
   ctx.fillStyle = '#6B726D';
   ctx.font = '400 13px Inter, sans-serif';
-  ctx.fillText(bean ? bean.jpName : shot.profileName, 34, 108, w - 68);
+  ctx.fillText(bean ? bean.jpName : `${shot.profileName} · Kyoto Lab`, 34, 108, w - 68);
 
   ctx.fillStyle = '#8B918D';
   ctx.font = '400 11px Inter, sans-serif';
@@ -133,13 +166,10 @@ export function drawTastingCard(
   });
   ctx.stroke();
 
-  // 3 Metric boxes
-  const metrics = [
-    { label: '湯温 · Temp', val: `${shot.temp}°C` },
-    { label: '時間 · Time', val: `${shot.durationSec}s` },
-    { label: '抽出量 · Yield', val: `${shot.yieldGrams.toFixed(1)}g` },
-  ];
-  metrics.forEach((m, i) => {
+  // 3 Metric boxes — dot-matrix readouts, like the card on screen
+  const metricLabels = ['湯温 · Temp', '時間 · Time', '抽出量 · Yield'];
+  const metricValues = cardMetricValues(shot);
+  metricValues.forEach((val, i) => {
     const bx = 34 + i * 120;
     ctx.fillStyle = '#E6E7E3';
     drawRoundedRect(ctx, bx, 298, 112, 74, 14);
@@ -147,24 +177,24 @@ export function drawTastingCard(
 
     ctx.fillStyle = '#737874';
     ctx.font = '400 10px Inter, sans-serif';
-    ctx.fillText(m.label, bx + 12, 320);
+    ctx.fillText(metricLabels[i], bx + 12, 320);
 
-    ctx.fillStyle = '#202321';
-    ctx.font = '600 20px monospace';
-    ctx.fillText(m.val, bx + 12, 352);
+    drawDotMatrix(ctx, val, bx + 12, 332);
   });
 
   // Notes
   ctx.fillStyle = '#6D736F';
   ctx.font = '500 11px Inter, sans-serif';
   ctx.fillText(`香味 · Tasting Notes (${shot.ey} EY · ${shot.tds} TDS)`, 34, 404, w - 120);
+  // The balance line comes first, then the bean's notes — the order the card
+  // on screen shows.
+  ctx.fillStyle = '#466355';
+  ctx.font = '500 12px Inter, sans-serif';
+  ctx.fillText(shot.tasteNote ?? '甘味調和 · Sweet & Balanced', 34, 426, w - 120);
   const notes = bean?.notes ?? DEFAULT_NOTES;
   ctx.fillStyle = '#2A2E2B';
   ctx.font = '400 13px Inter, sans-serif';
-  ctx.fillText(notes.join('  ·  '), 34, 428, w - 120);
-  ctx.fillStyle = '#536E60';
-  ctx.font = '500 11px Inter, sans-serif';
-  ctx.fillText(shot.tasteNote ?? '甘味調和 · Sweet & Balanced', 34, 452, w - 120);
+  ctx.fillText(notes.join('  ·  '), 34, 448, w - 120);
 
   // Vermilion Hanko Stamp
   ctx.save();

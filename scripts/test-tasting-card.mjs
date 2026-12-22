@@ -48,17 +48,23 @@ try {
 
 const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'brew-master-card-'));
 const outFile = path.join(outDir, 'tastingCardCanvas.mjs');
+const dotsFile = path.join(outDir, 'dotMatrix.mjs');
 
-await build({
-  entryPoints: [SRC],
-  outfile: outFile,
-  bundle: true,
-  format: 'esm',
-  platform: 'node',
-  logLevel: 'silent',
-});
+const compile = (src, out) =>
+  build({
+    entryPoints: [src],
+    outfile: out,
+    bundle: true,
+    format: 'esm',
+    platform: 'node',
+    logLevel: 'silent',
+  });
+
+await compile(SRC, outFile);
+await compile(path.join(ROOT, 'src', 'lib', 'dotMatrix.ts'), dotsFile);
 
 const card = await import(pathToFileURL(outFile).href);
+const dots = await import(pathToFileURL(dotsFile).href);
 fs.rmSync(outDir, { recursive: true, force: true });
 
 /* ------------------------------------------------------------- harness */
@@ -162,11 +168,63 @@ test('every text run fits inside the card', () => {
 });
 
 test('the brand line and the footer carry the new brand', () => {
-  assert.match(card.CARD_BRAND_LINE, /Brew-master/);
+  // The card on screen is upper-cased by CSS; the PNG has to carry the same
+  // words, so the guard is case-insensitive rather than exact.
+  assert.match(card.CARD_BRAND_LINE, /brew-master/i);
   assert.match(card.CARD_BRAND_LINE, /BREW-MASTER TASTING CARD/);
   assert.match(card.CARD_FOOTER_LINE, /^Brew-master/);
   assert.doesNotMatch(card.CARD_BRAND_LINE, /KISSA/i);
   assert.doesNotMatch(card.CARD_FOOTER_LINE, /KISSA/i);
+});
+
+test('the PNG says what the card on screen says', () => {
+  // The complaint this guards: a downloaded card that does not match the one
+  // on screen. Both are built from the same ShotLog, so every string the
+  // canvas prints has to be the string the component prints.
+  const card_src = fs.readFileSync(
+    path.join(ROOT, 'src', 'components', 'KissaTastingCard.tsx'),
+    'utf8',
+  );
+  assert.ok(
+    card_src.includes('{shot.yieldGrams.toFixed(0)}g'),
+    'the card on screen prints the yield with no decimals; the PNG must too',
+  );
+  assert.deepEqual(card.cardMetricValues(SHOT), ['93°C', '28s', '36g']);
+  assert.ok(card_src.includes('${shot.temp}°C') && card_src.includes('${shot.durationSec}s'));
+
+  // header line: the component renders it upper-cased through CSS
+  const domHeader = /喫茶記録 · ([A-Za-z ·-]+)</.exec(card_src);
+  assert.ok(domHeader, 'could not read the header line from the card component');
+  assert.equal(card.CARD_BRAND_LINE, `喫茶記録 · ${domHeader[1].trim().toUpperCase()}`);
+
+  // no-bean subtitle, and the order of the tasting lines
+  assert.ok(card_src.includes('· Kyoto Lab'), 'the component keeps the Kyoto Lab fallback');
+});
+
+test('the balance line is drawn above the bean notes', () => {
+  if (!createCanvas) return;
+  const canvas = createCanvas(card.CARD_WIDTH * card.CARD_SCALE, card.CARD_HEIGHT * card.CARD_SCALE);
+  const ctx = canvas.getContext('2d');
+  ctx.scale(card.CARD_SCALE, card.CARD_SCALE);
+  const { texts } = recordingContext(ctx);
+  card.drawTastingCard(ctx, SHOT, { bean: BEAN });
+  const balance = texts.find((t) => t.text === SHOT.tasteNote);
+  const notes = texts.find((t) => t.text === BEAN.notes.join('  ·  '));
+  assert.ok(balance && notes, `expected both lines, saw ${texts.map((t) => t.text)}`);
+  assert.ok(balance.y < notes.y, `balance line at y=${balance.y} sits below the notes at y=${notes.y}`);
+});
+
+test('the dot-matrix readouts fit inside their boxes', () => {
+  for (const value of card.cardMetricValues(SHOT)) {
+    const g = dots.dotMatrixGeometry(value, 1.9, 1.2, 2.4);
+    assert.ok(
+      g.totalWidth <= 112 - 24 + 0.5,
+      `"${value}" is ${g.totalWidth.toFixed(1)}px wide, the metric box leaves 88px`,
+    );
+    assert.ok(g.height <= 74 - 26, `"${value}" is ${g.height.toFixed(1)}px tall`);
+  }
+  // the shared table is what the component uses, so the two cannot drift
+  assert.ok(dots.DOT_MATRIX_GLYPHS['0'] && dots.DOT_MATRIX_GLYPHS['°'].length === 7);
 });
 
 test('the exported file name carries the new brand', () => {
